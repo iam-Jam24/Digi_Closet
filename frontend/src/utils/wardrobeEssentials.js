@@ -84,18 +84,18 @@ const FOOTWEAR = [
 
 const ACCESSORIES = [
   {
-    name: 'A versatile belt',
-    suggestion: 'A plain belt in black or brown',
-    reason: 'An option for trousers with belt loops or a belted layer.',
-    query: 'plain black or brown belt',
-    test: (item) => item.category === 'Accessories' && BELTS.test(itemLabel(item)),
-  },
-  {
     name: 'An everyday bag',
     suggestion: 'A simple tote, crossbody or backpack',
     reason: 'Pick a shape that fits what you carry most days.',
     query: 'neutral everyday tote crossbody or backpack',
     test: (item) => item.category === 'Accessories' && BAGS.test(itemLabel(item)),
+  },
+  {
+    name: 'A versatile belt',
+    suggestion: 'A plain belt in black or brown',
+    reason: 'An option for trousers with belt loops or a belted layer.',
+    query: 'plain black or brown belt',
+    test: (item) => item.category === 'Accessories' && BELTS.test(itemLabel(item)),
   },
   {
     name: 'A finishing accessory',

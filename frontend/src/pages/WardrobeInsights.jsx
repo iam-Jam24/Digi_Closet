@@ -79,7 +79,8 @@ export default function WardrobeInsights() {
     return (
       <div className="animate-fade-in">
         {header}
-        <EmptyState icon={Shirt} title="Nothing to analyse yet" description="Add clothes to your wardrobe to see insights here." actionLabel="Add clothing" onAction={() => navigate('/wardrobe?add=1')} />
+        <EmptyState icon={Shirt} title="Nothing to analyse yet" description="Add clothes to your wardrobe to see insights here." actionLabel="Add a piece" onAction={() => navigate('/wardrobe?add=1')} />
+        <WardrobeEssentials essentials={insights.essentials} starter />
       </div>
     );
   }

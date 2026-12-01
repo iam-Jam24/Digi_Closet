@@ -29,30 +29,36 @@ function Essential({ essential }) {
   );
 }
 
-export default function WardrobeEssentials({ essentials }) {
+export default function WardrobeEssentials({ essentials, starter = false }) {
   const { groups, missingCount } = essentials;
-  const title = missingCount
-    ? `${missingCount} ${missingCount === 1 ? 'basic' : 'basics'} to consider.`
-    : 'Your basics are covered.';
+  let title = 'Your basics are covered.';
+  if (starter) {
+    title = 'A few basics to start with.';
+  } else if (missingCount > 0) {
+    title = `${missingCount} ${missingCount === 1 ? 'basic' : 'basics'} to consider.`;
+  }
+  const description = starter
+    ? 'If you already own one of these, add it to your wardrobe.'
+    : 'Based on the pieces you’ve saved in your wardrobe.';
 
   return (
     <section className="section essentials" aria-labelledby="wardrobe-basics-title">
       <header className="essentials__head">
         <span className="eyebrow">Gap analysis</span>
         <h2 className="essentials__title" id="wardrobe-basics-title">{title}</h2>
-        <p className="essentials__description">Based on the pieces you’ve saved in your wardrobe.</p>
+        <p className="essentials__description">{description}</p>
       </header>
       <div className="essentials__groups">
         {groups.map(({ name, entries }) => (
           <div className="essentials__group" key={name}>
             <h3 className="essentials__group-title">{name}</h3>
             <ul className="essentials__list">
-              {entries.map((entry) => <Essential key={entry.name} essential={entry} />)}
+              {(starter ? entries.slice(0, 1) : entries).map((entry) => <Essential key={entry.name} essential={entry} />)}
             </ul>
           </div>
         ))}
       </div>
-      {missingCount > 0 && (
+      {!starter && missingCount > 0 && (
         <Link to="/shopping/budget" className="link-arrow">
           Open Budget Planner <ArrowRight size={14} aria-hidden="true" />
         </Link>
