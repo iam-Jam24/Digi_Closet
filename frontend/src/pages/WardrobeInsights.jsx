@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, Shirt, Search } from 'lucide-react';
+import { Shirt } from 'lucide-react';
 import useWardrobe from '../hooks/useWardrobe';
 import PageHeader from '../components/PageHeader';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import ErrorMessage from '../components/ErrorMessage';
+import WardrobeEssentials from '../components/WardrobeEssentials';
 import { ColorSwatch } from '../components/ColorSwatch';
 import { getWardrobeEssentials } from '../utils/wardrobeEssentials';
 import '../styles/planning.css';
@@ -83,7 +84,7 @@ export default function WardrobeInsights() {
     );
   }
 
-  const { groups, missingCount, total } = insights.essentials;
+  const { missingCount, total } = insights.essentials;
   const hasWearData = insights.totalWears > 0;
 
   return (
@@ -133,28 +134,7 @@ export default function WardrobeInsights() {
         </section>
       </div>
 
-      <section className="section essentials">
-        <header className="essentials__head">
-          <span className="eyebrow">Gap analysis</span>
-          <h2 className="essentials__title">{missingCount ? `${missingCount} essentials would round out your wardrobe.` : 'Your essentials are covered.'}</h2>
-        </header>
-        <ul className="essentials__list">
-          {groups.flatMap((group) => group.entries).map((e) => (
-            <li key={e.name} className={`essential ${e.owned ? 'essential--owned' : ''}`}>
-              <span className="essential__status">{e.owned ? <Check size={14} /> : null}</span>
-              <span className="essential__name">{e.name}</span>
-              {e.owned ? (
-                <span className="essential__note">In your wardrobe</span>
-              ) : (
-                <Link to={`/finds/clothes?q=${encodeURIComponent(e.query)}`} className="essential__find"><Search size={13} /> Find one</Link>
-              )}
-            </li>
-          ))}
-        </ul>
-        {missingCount > 0 && (
-          <Link to="/shopping/budget" className="link-arrow">Plan these purchases within a budget <ArrowRight size={14} /></Link>
-        )}
-      </section>
+      <WardrobeEssentials essentials={insights.essentials} />
     </div>
   );
 }

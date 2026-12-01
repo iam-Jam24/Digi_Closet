@@ -115,10 +115,10 @@ const GROUPS = [
 export function getWardrobeEssentials(items) {
   const groups = GROUPS.map(({ name, essentials }) => ({
     name,
-    entries: essentials.map(({ test, ...essential }) => ({
-      ...essential,
-      owned: items.some(test),
-    })),
+    entries: essentials.map(({ test, ...essential }) => {
+      const ownedItem = items.find(test);
+      return { ...essential, owned: Boolean(ownedItem), ownedItem: ownedItem?.name };
+    }),
   }));
   const entries = groups.flatMap((group) => group.entries);
   const missingCount = entries.filter((entry) => !entry.owned).length;
