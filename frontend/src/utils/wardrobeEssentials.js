@@ -4,6 +4,8 @@ const NEUTRAL_COLOURS = /\b(white|black|grey|gray|beige|cream|navy|ivory|charcoa
 const DARK_COLOURS = /\b(black|navy|indigo|charcoal|dark (blue|grey|gray)|dark wash)\b/;
 const BUTTON_SHIRTS = /\b(button ?(down|up)|oxford|dress shirt|formal shirt)\b/;
 const CASUAL_TROUSERS = /\b(cargos?|track|joggers?|sweatpants?|leggings?|lounge)\b/;
+const EVERYDAY_SHOES = /\b(sneakers?|trainers?|flats?|loafers?|sandals?|walking shoes?|slip ons?|ankle boots?)\b/;
+const DRESSIER_SHOES = /\b(loafers?|derby|derbies|oxfords?|brogues?|pumps?|heels?|dress shoes?|formal shoes?|dress flats?)\b/;
 const WARM_LAYERS = /\b(sweaters?|jumpers?|cardigans?|hoodies?|sweatshirts?|pullovers?|fleeces?|puffers?|coats?|thermal)\b/;
 
 const normalise = (text = '') => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -41,7 +43,22 @@ const ESSENTIALS = [
     query: 'lightweight neutral jacket',
     test: (item) => item.category === 'Outerwear',
   },
-  { name: 'Everyday shoes', test: (item) => item.category === 'Footwear', query: 'white leather sneakers' },
+  {
+    name: 'Everyday shoes',
+    suggestion: 'Neutral sneakers or everyday flats',
+    reason: 'A comfortable pair for the outfits you wear most.',
+    query: 'neutral everyday sneakers or casual flats',
+    test: (item) => item.category === 'Footwear'
+      && (EVERYDAY_SHOES.test(itemLabel(item)) || item.style === 'Casual'),
+  },
+  {
+    name: 'Dressier shoes',
+    suggestion: 'Loafers or simple dress shoes',
+    reason: 'Works with smarter trousers, skirts or dresses.',
+    query: 'neutral loafers or dress shoes',
+    test: (item) => item.category === 'Footwear'
+      && (DRESSIER_SHOES.test(itemLabel(item)) || item.style === 'Formal'),
+  },
   {
     name: 'Something for formal occasions',
     suggestion: 'A simple blazer or a dressy outfit',
