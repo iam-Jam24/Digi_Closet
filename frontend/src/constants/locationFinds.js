@@ -62,3 +62,40 @@ export const SEARCHING_MESSAGES = [
 
 // Average walking pace, used for the straight-line "as the crow flies" hint.
 export const WALK_KMH = 4.8;
+
+// The Location Finds wallpaper: a night city map with a glowing gold route. The
+// pin and route are fractions of the picture's width and height from its top
+// left; LocationWallpaper stands a 3D pin at `pin` and runs a light along
+// `route`, from the arrow to the pin.
+export const HERO_MAP = {
+  src: '/images/location-finds/map.jpg',
+  pin: [0.8049, 0.3225],
+  route: [
+    [0.1491, 0.8744],
+    [0.2121, 0.8684],
+    [0.3374, 0.8140],
+    [0.3503, 0.8269],
+    [0.3631, 0.8289],
+    [0.5495, 0.7814],
+    [0.5540, 0.7676],
+    [0.5463, 0.7102],
+    [0.5591, 0.7023],
+    [0.6395, 0.6805],
+    [0.6427, 0.6696],
+    [0.6234, 0.6479],
+    [0.6812, 0.6182],
+    [0.5784, 0.4995],
+    [0.6202, 0.4847],
+    [0.5238, 0.3788],
+    [0.5913, 0.3492],
+    [0.6138, 0.3541],
+    [0.6427, 0.3739],
+    [0.6620, 0.3976],
+    [0.7166, 0.3769],
+    [0.7455, 0.4263],
+    [0.8162, 0.4055],
+    [0.8085, 0.3778],
+    [0.8001, 0.3482],
+    [0.8046, 0.3225],
+  ],
+};
