@@ -457,10 +457,10 @@ export default function LocationWallpaper({ src, map }) {
       const period = 2.6 - hoverPin * 1.2;
       pinRings.forEach((ring, i) => {
         const t = ((time / period + i / pinRings.length) % 1);
-        placeGlow(ring, x, y, pinPx * (0.25 + t * 0.95), reduceMotion ? 0 : (1 - t) ** 1.8 * 0.35);
+        placeGlow(ring, x, y, pinPx * (0.25 + t * 0.95), reduceMotion ? 0 : (1 - t) ** 1.8 * 0.22);
       });
       const arrive = Math.max(0, 1 - (time - landedAt) / 1.2);
-      placeGlow(pinPool, x, y, pinPx * (1.3 - lift / (pinPx * 1.6)), 0.22 + arrive * 0.25 + hoverPin * 0.1, 0.42);
+      placeGlow(pinPool, x, y, pinPx * (0.8 - lift / (pinPx * 2.5)), 0.1 + arrive * 0.1 + hoverPin * 0.05, 0.42);
 
       // Pins dropped by the visitor: fall, settle, then fade away.
       for (const drop of drops) {
