@@ -1,20 +1,21 @@
 import { SLOT_BY_CATEGORY } from '../constants/wardrobe.js';
 
 const NEUTRAL_COLOURS = /\b(white|black|grey|gray|beige|cream|navy|ivory|charcoal|tan|camel|ecru)\b/;
-const DARK_COLOURS = /\b(black|navy|indigo|charcoal|dark (blue|grey|gray)|dark wash)\b/;
-const BUTTON_SHIRTS = /\b(button ?(down|up)|oxford|dress shirt|formal shirt)\b/;
+const DARK_COLOURS = /\b(black|navy|indigo|charcoal|dark (blue|grey|gray|denim|wash))\b/;
+const BUTTON_SHIRTS = /\b(button ?(down|up|front)|oxford|dress shirt|formal shirt)\b/;
 const CASUAL_TROUSERS = /\b(cargos?|track|joggers?|sweatpants?|leggings?|lounge)\b/;
 const EVERYDAY_SHOES = /\b(sneakers?|trainers?|flats?|loafers?|sandals?|walking shoes?|slip ons?|ankle boots?)\b/;
 const DRESSIER_SHOES = /\b(loafers?|derby|derbies|oxfords?|brogues?|pumps?|heels?|dress shoes?|formal shoes?|dress flats?)\b/;
 const BELTS = /\bbelts?\b(?!\s+bags?\b)/;
 const BAGS = /\b(bags?|handbags?|totes?|back ?packs?|cross ?body|satchels?|purses?)\b/;
 const FINISHING_ACCESSORIES = /\b(watch(?:es)?|wristwatch(?:es)?|jewel(?:ry|lery)|necklaces?|pendants?|chains?|bracelets?|bangles?|earrings?|rings?)\b/;
+const FORMAL_CLOTHING = /\b(blazers?|suit jackets?|tuxedos?|dress shirts?|formal dresses?)\b/;
 const WARM_LAYERS = /\b(sweaters?|jumpers?|cardigans?|hoodies?|sweatshirts?|pullovers?|fleeces?|puffers?|coats?|thermal)\b/;
 
-const normalise = (text = '') => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const normalise = (text) => (text ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const itemLabel = (item) => normalise([item.type, item.name].filter(Boolean).join(' '));
 const isTop = (item) => SLOT_BY_CATEGORY[item.category] === 'top';
-const hasMainColour = (item, pattern) => pattern.test(normalise(item.colors?.[0] || '') || itemLabel(item));
+const hasMainColour = (item, pattern) => pattern.test(normalise(item.colors?.[0]) || itemLabel(item));
 
 const CLOTHING = [
   {
@@ -52,14 +53,16 @@ const CLOTHING = [
     reason: 'Gives you an option for a ceremony or professional event.',
     query: 'classic neutral blazer or formal dress',
     test: (item) => ['Shirts', 'Trousers', 'Skirts', 'Dresses', 'Outerwear'].includes(item.category)
-      && (item.style === 'Formal' || item.occasions?.some((occasion) => ['Office', 'Wedding'].includes(occasion))),
+      && (FORMAL_CLOTHING.test(itemLabel(item)) || normalise(item.style) === 'formal'
+        || item.occasions?.some((occasion) => ['office', 'wedding'].includes(normalise(occasion)))),
   },
   {
     name: 'A warm layer for cold days',
     suggestion: 'A sweater or cardigan',
     reason: 'Useful if you dress for colder days or travel somewhere cool.',
     query: 'neutral sweater or cardigan',
-    test: (item) => (isTop(item) || item.category === 'Outerwear') && WARM_LAYERS.test(itemLabel(item)),
+    test: (item) => ((isTop(item) || item.category === 'Outerwear') && WARM_LAYERS.test(itemLabel(item)))
+      || (item.category === 'Outerwear' && item.season?.includes('Winter')),
   },
 ];
 
@@ -70,7 +73,7 @@ const FOOTWEAR = [
     reason: 'A comfortable pair for the outfits you wear most.',
     query: 'neutral everyday sneakers or casual flats',
     test: (item) => item.category === 'Footwear'
-      && (EVERYDAY_SHOES.test(itemLabel(item)) || item.style === 'Casual'),
+      && (EVERYDAY_SHOES.test(itemLabel(item)) || normalise(item.style) === 'casual'),
   },
   {
     name: 'Dressier shoes',
@@ -78,7 +81,7 @@ const FOOTWEAR = [
     reason: 'Works with smarter trousers, skirts or dresses.',
     query: 'neutral loafers or dress shoes',
     test: (item) => item.category === 'Footwear'
-      && (DRESSIER_SHOES.test(itemLabel(item)) || item.style === 'Formal'),
+      && (DRESSIER_SHOES.test(itemLabel(item)) || normalise(item.style) === 'formal'),
   },
 ];
 
@@ -102,7 +105,10 @@ const ACCESSORIES = [
     suggestion: 'A simple watch or everyday jewellery',
     reason: 'An easy detail to repeat across different looks.',
     query: 'simple everyday watch or minimal jewellery',
-    test: (item) => item.category === 'Accessories' && FINISHING_ACCESSORIES.test(itemLabel(item)),
+    test: (item) => {
+      const label = itemLabel(item);
+      return item.category === 'Accessories' && FINISHING_ACCESSORIES.test(label) && !BAGS.test(label);
+    },
   },
 ];
 
