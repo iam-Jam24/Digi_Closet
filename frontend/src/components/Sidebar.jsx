@@ -27,13 +27,6 @@ const navGroups = [
     ],
   },
   {
-    label: 'Discover',
-    items: [
-      { to: '/recommendations', label: 'Weather Looks', icon: CloudSun },
-      { to: '/shopping/budget', label: 'Budget Planner', icon: Wallet },
-    ],
-  },
-  {
     label: 'Finds',
     // The label opens the Finds overview, which saves a row in a tall sidebar.
     to: '/finds',
@@ -41,6 +34,13 @@ const navGroups = [
       { to: '/finds/location', label: 'Location Finds', icon: MapPinned },
       { to: '/finds/clothes', label: 'Clothes Finder', icon: Search },
       { to: '/finds/reverse-search', label: 'Reverse Fashion Search', icon: ScanSearch },
+    ],
+  },
+  {
+    label: 'Discover',
+    items: [
+      { to: '/recommendations', label: 'Weather Looks', icon: CloudSun },
+      { to: '/shopping/budget', label: 'Budget Planner', icon: Wallet },
     ],
   },
   {
