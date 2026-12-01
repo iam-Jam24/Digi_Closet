@@ -106,6 +106,8 @@ frontend/
 │   │   ├── Settings.jsx            # Account settings, themes, data export, danger zone
 │   │   ├── BudgetPlanner.jsx       # AI budget allocation that never exceeds the budget
 │   │   ├── LocationFinds.jsx       # Nearby fashion stores: map, category filters, store details
+│   │   ├── FindsOverview.jsx       # Finds landing: Location Finds, Clothes Finder, Reverse Fashion Search
+│   │   ├── ReverseFashionSearch.jsx # Photo/link in → detected pieces, similar finds, build your look
 │   │   ├── StyleMakeover.jsx       # Outfit analysis, 3 style options, generated makeovers
 │   │   ├── OutfitPlanner.jsx       # Weekly planner with mark-as-worn
 │   │   ├── WardrobeInsights.jsx    # Wear, colour and category stats; gap analysis
@@ -156,6 +158,7 @@ backend/
 │   │   ├── plannerController.js    # Outfit planner days and wear tracking
 │   │   ├── wardrobeController.js   # Clothing items CRUD with image upload & categorization
 │   │   ├── locationFindsController.js # Nearby store search and store details
+│   │   ├── reverseSearchController.js # Image import, piece detection, similar products, store links
 │   │   └── weatherController.js    # Open-Meteo weather forecast proxy and outfit hints
 │   ├── middleware/
 │   │   ├── authMiddleware.js       # Verifies Firebase Bearer token and injects `req.user`
@@ -186,6 +189,7 @@ backend/
 │   │   ├── wardrobeRoutes.js       # CRUD /api/wardrobe with image upload
 │   │   ├── weatherRoutes.js        # GET /api/weather/current
 │   │   ├── locationFindsRoutes.js  # GET /api/location-finds/nearby, /stores/:id
+│   │   ├── reverseSearchRoutes.js  # POST /api/finds/reverse-search/{import,analyze,products,store-link}
 │   │   └── index.js                # Master router mounting all sub-routes
 │   ├── services/                   # Business logic and external API integrations
 │   │   ├── geminiService.js        # @google/genai wrapper: retries, model fallback, error mapping
@@ -194,6 +198,10 @@ backend/
 │   │   ├── productSearchService.js # Pluggable live product search (SerpApi Google Shopping)
 │   │   ├── imageGenerationService.js # Swappable image generation provider (Gemini today)
 │   │   ├── weatherService.js       # Open-Meteo REST API wrapper
+│   │   ├── reverseSearch/          # Reverse Fashion Search
+│   │   │   ├── detection.js        # AI detection of each fashion piece in a photo
+│   │   │   ├── matching.js         # Per-piece product search, match scores, store links
+│   │   │   └── imageImport.js      # Guarded download of pasted image links
 │   │   └── locationFinds/          # Nearby fashion stores
 │   │       ├── index.js            # Radius filter, ranking, caching
 │   │       ├── osmProvider.js      # Overpass (stores) + Nominatim (typed places)

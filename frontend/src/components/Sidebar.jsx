@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid, Shirt, Wand2, Camera, WandSparkles, Palette, Sparkles, MessageCircle,
-  Search, CloudSun, Wallet, MapPinned, CalendarDays, ChartNoAxesColumn, Heart, User, Settings, LogOut, X,
+  Search, CloudSun, Wallet, MapPinned, ScanSearch, CalendarDays, ChartNoAxesColumn, Heart, User, Settings, LogOut, X, ArrowUpRight,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Wordmark from './Wordmark';
@@ -29,10 +29,18 @@ const navGroups = [
   {
     label: 'Discover',
     items: [
-      { to: '/shopping/finder', label: 'Clothes Finder', icon: Search },
       { to: '/recommendations', label: 'Weather Looks', icon: CloudSun },
       { to: '/shopping/budget', label: 'Budget Planner', icon: Wallet },
-      { to: '/location-finds', label: 'Location Finds', icon: MapPinned },
+    ],
+  },
+  {
+    label: 'Finds',
+    // The label opens the Finds overview, which saves a row in a tall sidebar.
+    to: '/finds',
+    items: [
+      { to: '/finds/location', label: 'Location Finds', icon: MapPinned },
+      { to: '/finds/clothes', label: 'Clothes Finder', icon: Search },
+      { to: '/finds/reverse-search', label: 'Reverse Fashion Search', icon: ScanSearch },
     ],
   },
   {
@@ -81,7 +89,18 @@ export default function Sidebar({ isOpen, onClose }) {
         <nav className="sidebar__nav custom-scrollbar">
           {navGroups.map((group) => (
             <div key={group.label} className="sidebar__group">
-              <p className="sidebar__section-label">{group.label}</p>
+              {group.to ? (
+                <NavLink
+                  to={group.to}
+                  end
+                  onClick={onClose}
+                  className={({ isActive }) => `sidebar__section-label sidebar__section-link ${isActive ? 'is-active' : ''}`}
+                >
+                  {group.label} <ArrowUpRight size={10} strokeWidth={1.6} aria-hidden="true" />
+                </NavLink>
+              ) : (
+                <p className="sidebar__section-label">{group.label}</p>
+              )}
               {group.items.map(link)}
             </div>
           ))}
