@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 import AuthLayout from '../layout/AuthLayout';
@@ -19,6 +19,7 @@ import SmartRecommendations from '../pages/SmartRecommendations';
 import ClothesFinder from '../pages/ClothesFinder';
 import BudgetPlanner from '../pages/BudgetPlanner';
 import LocationFinds from '../pages/LocationFinds';
+import FindsOverview from '../pages/FindsOverview';
 import TryOn from '../pages/TryOn';
 import StyleMakeover from '../pages/StyleMakeover';
 import OutfitPlanner from '../pages/OutfitPlanner';
@@ -32,6 +33,13 @@ function RedirectIfAuth({ children }) {
   if (loading) return null;
   if (isAuthenticated && !authInProgress) return <Navigate to="/dashboard" replace />;
   return children;
+}
+
+// Moves an old URL to its new home, keeping ?q= and other search params
+// (Wardrobe Insights and the landing page link to the Clothes Finder with ?q=).
+function RedirectKeepingQuery({ to }) {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search}`} replace />;
 }
 
 export default function AppRoutes() {
@@ -69,15 +77,20 @@ export default function AppRoutes() {
         <Route path="/recommendations" element={<SmartRecommendations />} />
         <Route path="/fashion-critic" element={<FashionCritic />} />
         <Route path="/colors" element={<ColorAnalyzer />} />
-        <Route path="/shopping/finder" element={<ClothesFinder />} />
         <Route path="/shopping/budget" element={<BudgetPlanner />} />
-        <Route path="/location-finds" element={<LocationFinds />} />
+
+        {/* Finds: location, text and image-based discovery */}
+        <Route path="/finds" element={<FindsOverview />} />
+        <Route path="/finds/location" element={<LocationFinds />} />
+        <Route path="/finds/clothes" element={<ClothesFinder />} />
 
         {/* Old URLs from before the pages were consolidated */}
         <Route path="/wardrobe/analyzer" element={<Navigate to="/wardrobe" replace />} />
         <Route path="/styling/occasion" element={<Navigate to="/recommendations" replace />} />
-        <Route path="/products" element={<Navigate to="/shopping/finder" replace />} />
-        <Route path="/shopping/assistant" element={<Navigate to="/shopping/finder" replace />} />
+        <Route path="/shopping/finder" element={<RedirectKeepingQuery to="/finds/clothes" />} />
+        <Route path="/location-finds" element={<RedirectKeepingQuery to="/finds/location" />} />
+        <Route path="/products" element={<Navigate to="/finds/clothes" replace />} />
+        <Route path="/shopping/assistant" element={<Navigate to="/finds/clothes" replace />} />
         <Route path="/shopping" element={<Navigate to="/shopping/budget" replace />} />
         <Route path="/try-on" element={<TryOn />} />
         <Route path="/makeover" element={<StyleMakeover />} />
