@@ -16,7 +16,7 @@ const itemLabel = (item) => normalise([item.type, item.name].filter(Boolean).joi
 const isTop = (item) => SLOT_BY_CATEGORY[item.category] === 'top';
 const hasMainColour = (item, pattern) => pattern.test(normalise(item.colors?.[0] || '') || itemLabel(item));
 
-const ESSENTIALS = [
+const CLOTHING = [
   {
     name: 'A neutral everyday top',
     suggestion: 'A plain neutral tee',
@@ -47,6 +47,24 @@ const ESSENTIALS = [
     test: (item) => item.category === 'Outerwear',
   },
   {
+    name: 'Something for formal occasions',
+    suggestion: 'A simple blazer or a dressy outfit',
+    reason: 'Gives you an option for a ceremony or professional event.',
+    query: 'classic neutral blazer or formal dress',
+    test: (item) => ['Shirts', 'Trousers', 'Skirts', 'Dresses', 'Outerwear'].includes(item.category)
+      && (item.style === 'Formal' || item.occasions?.some((occasion) => ['Office', 'Wedding'].includes(occasion))),
+  },
+  {
+    name: 'A warm layer for cold days',
+    suggestion: 'A sweater or cardigan',
+    reason: 'Useful if you dress for colder days or travel somewhere cool.',
+    query: 'neutral sweater or cardigan',
+    test: (item) => (isTop(item) || item.category === 'Outerwear') && WARM_LAYERS.test(itemLabel(item)),
+  },
+];
+
+const FOOTWEAR = [
+  {
     name: 'Everyday shoes',
     suggestion: 'Neutral sneakers or everyday flats',
     reason: 'A comfortable pair for the outfits you wear most.',
@@ -62,21 +80,9 @@ const ESSENTIALS = [
     test: (item) => item.category === 'Footwear'
       && (DRESSIER_SHOES.test(itemLabel(item)) || item.style === 'Formal'),
   },
-  {
-    name: 'Something for formal occasions',
-    suggestion: 'A simple blazer or a dressy outfit',
-    reason: 'Gives you an option for a ceremony or professional event.',
-    query: 'classic neutral blazer or formal dress',
-    test: (item) => ['Shirts', 'Trousers', 'Skirts', 'Dresses', 'Outerwear'].includes(item.category)
-      && (item.style === 'Formal' || item.occasions?.some((occasion) => ['Office', 'Wedding'].includes(occasion))),
-  },
-  {
-    name: 'A warm layer for cold days',
-    suggestion: 'A sweater or cardigan',
-    reason: 'Useful if you dress for colder days or travel somewhere cool.',
-    query: 'neutral sweater or cardigan',
-    test: (item) => (isTop(item) || item.category === 'Outerwear') && WARM_LAYERS.test(itemLabel(item)),
-  },
+];
+
+const ACCESSORIES = [
   {
     name: 'A versatile belt',
     suggestion: 'A plain belt in black or brown',
@@ -100,9 +106,21 @@ const ESSENTIALS = [
   },
 ];
 
+const GROUPS = [
+  { name: 'Clothing', essentials: CLOTHING },
+  { name: 'Footwear', essentials: FOOTWEAR },
+  { name: 'Accessories', essentials: ACCESSORIES },
+];
+
 export function getWardrobeEssentials(items) {
-  return ESSENTIALS.map(({ test, ...essential }) => ({
-    ...essential,
-    owned: items.some(test),
+  const groups = GROUPS.map(({ name, essentials }) => ({
+    name,
+    entries: essentials.map(({ test, ...essential }) => ({
+      ...essential,
+      owned: items.some(test),
+    })),
   }));
+  const entries = groups.flatMap((group) => group.entries);
+  const missingCount = entries.filter((entry) => !entry.owned).length;
+  return { groups, total: entries.length, missingCount };
 }

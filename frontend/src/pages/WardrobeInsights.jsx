@@ -83,7 +83,7 @@ export default function WardrobeInsights() {
     );
   }
 
-  const missing = insights.essentials.filter((e) => !e.owned);
+  const { groups, missingCount, total } = insights.essentials;
   const hasWearData = insights.totalWears > 0;
 
   return (
@@ -94,7 +94,7 @@ export default function WardrobeInsights() {
         <div><dt>Pieces</dt><dd>{items.length}</dd></div>
         <div><dt>Categories</dt><dd>{insights.categories.length}</dd></div>
         <div><dt>Worn at least once</dt><dd>{insights.wornShare}%</dd></div>
-        <div><dt>Essentials covered</dt><dd>{insights.essentials.length - missing.length}/{insights.essentials.length}</dd></div>
+        <div><dt>Essentials covered</dt><dd>{total - missingCount}/{total}</dd></div>
       </dl>
 
       <div className="insight-grid">
@@ -136,10 +136,10 @@ export default function WardrobeInsights() {
       <section className="section essentials">
         <header className="essentials__head">
           <span className="eyebrow">Gap analysis</span>
-          <h2 className="essentials__title">{missing.length ? `${missing.length} essentials would round out your wardrobe.` : 'Your essentials are covered.'}</h2>
+          <h2 className="essentials__title">{missingCount ? `${missingCount} essentials would round out your wardrobe.` : 'Your essentials are covered.'}</h2>
         </header>
         <ul className="essentials__list">
-          {insights.essentials.map((e) => (
+          {groups.flatMap((group) => group.entries).map((e) => (
             <li key={e.name} className={`essential ${e.owned ? 'essential--owned' : ''}`}>
               <span className="essential__status">{e.owned ? <Check size={14} /> : null}</span>
               <span className="essential__name">{e.name}</span>
@@ -151,7 +151,7 @@ export default function WardrobeInsights() {
             </li>
           ))}
         </ul>
-        {missing.length > 0 && (
+        {missingCount > 0 && (
           <Link to="/shopping/budget" className="link-arrow">Plan these purchases within a budget <ArrowRight size={14} /></Link>
         )}
       </section>
