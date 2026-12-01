@@ -20,6 +20,7 @@ import ClothesFinder from '../pages/ClothesFinder';
 import BudgetPlanner from '../pages/BudgetPlanner';
 import LocationFinds from '../pages/LocationFinds';
 import FindsOverview from '../pages/FindsOverview';
+import ReverseFashionSearch from '../pages/ReverseFashionSearch';
 import TryOn from '../pages/TryOn';
 import StyleMakeover from '../pages/StyleMakeover';
 import OutfitPlanner from '../pages/OutfitPlanner';
@@ -83,6 +84,7 @@ export default function AppRoutes() {
         <Route path="/finds" element={<FindsOverview />} />
         <Route path="/finds/location" element={<LocationFinds />} />
         <Route path="/finds/clothes" element={<ClothesFinder />} />
+        <Route path="/finds/reverse-search" element={<ReverseFashionSearch />} />
 
         {/* Old URLs from before the pages were consolidated */}
         <Route path="/wardrobe/analyzer" element={<Navigate to="/wardrobe" replace />} />
