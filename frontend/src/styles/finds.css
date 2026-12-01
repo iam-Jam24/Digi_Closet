@@ -72,6 +72,13 @@
 }
 
 
+/* Live cards: Location Finds and Reverse Fashion Search show the same
+   interactive three.js photo as their own pages. */
+.finds-card__image--live { overflow: hidden; background: #2A211C; }
+.finds-card__image--live .finds-card__new { z-index: 2; }
+.finds-card__image .lf-wallpaper__scene { position: absolute; inset: 0; }
+.finds-card__image .lf-wallpaper__canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s var(--ease-out); }
+.finds-card__image .lf-wallpaper--live .lf-wallpaper__canvas { opacity: 1; }
 /* ============ Reverse Fashion Search ============
    Laid out like Location Finds: a photo wallpaper pinned behind a hero, then
    a frosted sheet that scrolls over it. All rules are scoped to rfs- classes. */
@@ -496,3 +503,31 @@ p.rfs-state { flex-direction: row; align-items: center; border: 0; padding: 0; }
 
 /* The look total reads as a price, in the interface font with lining numbers. */
 .rfs-look__total strong { font-family: var(--font-body); font-size: var(--text-lg); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+
+/* Reverse Fashion Search photo as a Finds overview card: the photo, at its own
+   shape, centred over a blurred copy of itself. */
+.rfs-showcase--card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: auto;
+  margin: 0;
+  overflow: hidden;
+  animation: none;
+}
+.rfs-showcase__backdrop {
+  position: absolute;
+  inset: -8%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(22px) saturate(1.1) brightness(0.8);
+}
+.rfs-showcase--card .rfs-showcase__frame {
+  height: 90%;
+  width: auto;
+  border-radius: 0.75rem;
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.rfs-showcase--card .rfs-hotspot__label { padding: 0.2rem 0.45rem; font-size: 0.5625rem; }
+.rfs-showcase--card .rfs-hotspot__dot { width: 0.6rem; height: 0.6rem; }

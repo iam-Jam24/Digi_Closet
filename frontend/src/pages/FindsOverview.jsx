@@ -1,7 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import RfsShowcase from '../components/reverse-search/RfsShowcase';
 import '../styles/finds.css';
+
+// The Location Finds page's own three.js wallpaper, reused on its card.
+const LocationWallpaper = lazy(() => import('../components/LocationWallpaper'));
 
 const FEATURES = [
   {
@@ -11,6 +16,7 @@ const FEATURES = [
     text: 'Fashion stores, boutiques and markets around you or any place you type, on a map with routes.',
     cta: 'Explore nearby',
     image: '/images/location-finds/hero.jpg',
+    live: 'location',
   },
   {
     to: '/finds/clothes',
@@ -26,7 +32,8 @@ const FEATURES = [
     title: 'Reverse Fashion Search',
     text: 'Upload an outfit you saw online, in a film or on the street, and find similar pieces to buy.',
     cta: 'Upload an image',
-    image: '/images/editorial/editorial-duo-sunglasses.jpg',
+    image: '/images/reverse-search/hero.jpg',
+    live: 'reverse',
     isNew: true,
   },
 ];
@@ -42,12 +49,26 @@ export default function FindsOverview() {
       />
 
       <section className="finds-grid" aria-label="Finds features">
-        {FEATURES.map(({ to, kicker, title, text, cta, image, isNew }, i) => (
+        {FEATURES.map(({ to, kicker, title, text, cta, image, live, isNew }, i) => (
           <Link key={to} to={to} className="finds-card">
-            <div className="finds-card__image img-zoom">
-              <img src={image} alt="" loading="lazy" />
-              {isNew && <span className="finds-card__new">New</span>}
-            </div>
+            {/* Location Finds and Reverse Fashion Search show the same
+                interactive photo as their own pages. */}
+            {live === 'reverse' ? (
+              <div className="finds-card__image finds-card__image--live">
+                <RfsShowcase src={image} variant="card" />
+                {isNew && <span className="finds-card__new">New</span>}
+              </div>
+            ) : (
+              <div className={`finds-card__image img-zoom ${live ? 'finds-card__image--live' : ''}`}>
+                <img src={image} alt="" loading="lazy" />
+                {live === 'location' && (
+                  <Suspense fallback={null}>
+                    <LocationWallpaper src={image} />
+                  </Suspense>
+                )}
+                {isNew && <span className="finds-card__new">New</span>}
+              </div>
+            )}
             <div className="finds-card__meta">
               <span className="finds-card__number">{String(i + 1).padStart(2, '0')}</span>
               <span className="finds-card__kicker">{kicker}</span>
