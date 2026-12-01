@@ -426,14 +426,29 @@ const swatchList = (description, noteDescription = 'Short tip on how to wear it'
   },
 });
 
-const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
+// Models vary in casing and spacing ("Light Medium", "Warm"), so values are
+// matched case-insensitively with spaces/underscores read as hyphens.
+const pick = (value, allowed, fallback) => {
+  if (typeof value !== 'string') return fallback;
+  const key = value.trim().toLowerCase().replace(/[\s_]+/g, '-');
+  return allowed.find((option) => typeof option === 'string' && option.toLowerCase() === key) ?? fallback;
+};
 const text = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 const list = (value) => (Array.isArray(value) ? value : []);
 
+// "#abc", "ABCDEF" and "#abcdef" all become "#ABCDEF"; anything else is null.
+function toHex(value) {
+  if (typeof value !== 'string') return null;
+  let digits = value.trim().replace(/^#/, '');
+  if (/^[0-9A-Fa-f]{3}$/.test(digits)) digits = digits.split('').map((d) => d + d).join('');
+  const hex = `#${digits}`;
+  return HEX.test(hex) ? hex.toUpperCase() : null;
+}
+
 const cleanSwatches = (value, max = 12) => list(value)
-  .filter((s) => s && typeof s.name === 'string' && s.name.trim() && HEX.test(s.hex))
+  .filter((s) => s && typeof s.name === 'string' && s.name.trim() && toHex(s.hex))
   .slice(0, max)
-  .map((s) => ({ name: text(s.name, 40), hex: s.hex.toUpperCase(), note: text(s.note, 200) }));
+  .map((s) => ({ name: text(s.name, 40), hex: toHex(s.hex), note: text(s.note, 200) }));
 
 const PIECES = ['tops', 'trousers', 'jackets', 'dresses', 'shoes', 'accessories'];
 
@@ -463,12 +478,12 @@ function normalizePalette(raw = {}) {
     combinations: list(raw.combinations).slice(0, 6).map((c) => ({
       name: text(c?.name, 60),
       usage: text(c?.usage, 200),
-      hexes: list(c?.hexes).filter((h) => HEX.test(h)).slice(0, 4).map((h) => h.toUpperCase()),
+      hexes: list(c?.hexes).map(toHex).filter(Boolean).slice(0, 4),
       pieces: Object.fromEntries(PIECES.map((piece) => [piece, text(c?.pieces?.[piece], 160)])),
     })).filter((c) => c.name && c.hexes.length >= 2),
     // One entry per category, in the guide's fixed order.
     guide: COLOR_GUIDE_CATEGORIES.map((category) => {
-      const entry = list(raw.guide).find((g) => g?.category === category);
+      const entry = list(raw.guide).find((g) => pick(g?.category, [category], null));
       return entry && { category, colors: cleanSwatches(entry.colors, 5), tip: text(entry.tip, 240) };
     }).filter((entry) => entry && entry.colors.length > 0),
   };
@@ -568,21 +583,24 @@ Skin tone and undertone are styling estimates from a photo, never medical or def
 
   const palette = normalizePalette({
     ...result,
-    recommendedColors: result.recommended,
-    neutralColors: result.neutrals,
-    experimentColors: result.experiment,
-    avoidColors: result.avoid,
+    // Some models answer with the stored field names instead of the schema's.
+    recommendedColors: result.recommended ?? result.recommendedColors,
+    neutralColors: result.neutrals ?? result.neutralColors,
+    experimentColors: result.experiment ?? result.experimentColors,
+    avoidColors: result.avoid ?? result.avoidColors,
     // Vein colour comes only from a wrist photo with veins the model confirms
     // it can see, whatever colour it reports otherwise.
     veinColor: !wrist ? 'not-provided'
-      : (result.veinsClearlyVisible === true && VEIN_RESULTS.includes(result.veinColor) ? result.veinColor : 'inconclusive'),
+      : (result.veinsClearlyVisible === true ? pick(result.veinColor, VEIN_RESULTS, 'inconclusive') : 'inconclusive'),
     veinNote: wrist ? result.veinNote : '',
     // A poor photo can't support a confident reading.
     confidence: result.photoQuality === 'poor' ? 'low' : result.confidence,
   });
 
   if (!palette.skinTone || palette.recommendedColors.length < 3) {
-    throw new AIError('The AI stylist returned an incomplete analysis. Please try again.', 502);
+    throw new AIError('The AI stylist returned an incomplete analysis. Please try again.', 502, {
+      detail: `Palette rejected: skinTone=${JSON.stringify(result.skinTone)}, usable recommended colours=${palette.recommendedColors.length}, keys=${Object.keys(result).join(',')}`,
+    });
   }
   return palette;
 }

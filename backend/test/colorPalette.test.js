@@ -129,3 +129,20 @@ test('normalizePalette drops invalid colours and unknown values instead of guess
   assert.deepEqual(palette.combinations, []);
   assert.deepEqual(palette.guide, []);
 });
+
+test('normalizePalette accepts loosely formatted model answers', () => {
+  const palette = normalizePalette({
+    skinTone: 'Light Medium',
+    undertone: 'Warm',
+    season: 'autumn',
+    recommendedColors: [swatch('No hash', 'abcdef'), swatch('Short', '#f0a'), swatch('Word', 'blue')],
+    combinations: [{ name: 'Pair', hexes: ['112233', '#445566'] }],
+    guide: [{ category: 'Everyday', colors: [swatch('Navy', '1f2a44')] }],
+  });
+  assert.equal(palette.skinTone, 'light-medium');
+  assert.equal(palette.undertone, 'warm');
+  assert.equal(palette.season, 'Autumn');
+  assert.deepEqual(palette.recommendedColors.map((c) => c.hex), ['#ABCDEF', '#FF00AA']);
+  assert.deepEqual(palette.combinations[0].hexes, ['#112233', '#445566']);
+  assert.equal(palette.guide[0].category, 'everyday');
+});
