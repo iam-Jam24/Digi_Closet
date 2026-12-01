@@ -43,9 +43,36 @@ export async function importImageFromUrl(url, { signal } = {}) {
   }
 }
 
+// Large photos are scaled down before upload: the AI reads a 1600px image just
+// as well, uploads are faster, and some vision providers reject images over
+// about 4MB. Boxes come back as fractions, so they still fit the original.
+const UPLOAD_MAX_BYTES = 1.5 * 1024 * 1024;
+const UPLOAD_MAX_SIDE = 1600;
+
+async function shrinkForUpload(file) {
+  if (file.size <= UPLOAD_MAX_BYTES || typeof createImageBitmap !== 'function') return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, UPLOAD_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; // transparent PNGs get a white background, not black
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch {
+    return file; // the original still goes up
+  }
+}
+
 export async function analyzeImage(file, { signal } = {}) {
   const form = new FormData();
-  form.append('image', file);
+  form.append('image', await shrinkForUpload(file));
   const res = await api.post(`${BASE}/analyze`, form, { signal });
   return res.data.data.analysis;
 }

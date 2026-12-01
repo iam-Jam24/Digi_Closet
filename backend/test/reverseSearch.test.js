@@ -25,7 +25,7 @@ test('detection keeps valid pieces, numbers them and crops their boxes', () => {
     ],
   });
   assert.equal(summary, 'Tailored neutrals.');
-  assert.deepEqual(items.map((i) => [i.id, i.label]), [['item-1', 'Blazer / Outerwear'], ['item-2', 'Bag / Accessory']]);
+  assert.deepEqual(items.map((i) => [i.id, i.label]), [['item-1', 'Blazer / Outerwear'], ['item-2', 'Bag / Bag']]);
   assert.deepEqual(items[0].region, { x: 0.2, y: 0.1, width: 0.6, height: 0.5 });
   assert.equal(items[1].region, null);
 });
@@ -45,6 +45,74 @@ test('detection keeps a piece listed twice only once', () => {
 test('detection refuses images without fashion', () => {
   assert.throws(() => normalizeDetection({ isFashion: false, reason: 'This is a landscape.' }), /landscape/);
   assert.throws(() => normalizeDetection({ isFashion: true, items: [] }), (err) => err.statusCode === 422);
+});
+
+test('detection reads answers that drift from the schema', () => {
+  // Other field spellings, a wrapper object, a colour string and no search query.
+  const { items, summary } = normalizeDetection({
+    answer: {
+      is_fashion: 'true',
+      Summary: 'Casual denim look.',
+      pieces: [
+        { item_name: 'Denim jacket', category: 'jacket', colour: 'light blue, white', material: 'Denim', gender: 'Female', bbox: [0, 0, 500, 500], confidence: 90 },
+        { title: 'Sneakers', search_query: 'white chunky sneakers women' },
+        'Gold hoop earrings',
+      ],
+    },
+  });
+  assert.equal(summary, 'Casual denim look.');
+  assert.deepEqual(items.map((i) => i.label), ['Denim jacket / Outerwear', 'Sneakers / Footwear', 'Gold hoop earrings / Jewellery']);
+  assert.deepEqual(items[0].colors, ['light blue', 'white']);
+  assert.equal(items[0].gender, 'women');
+  assert.equal(items[0].confidence, 0.9);
+  assert.equal(items[0].searchQuery, 'light blue Denim jacket women');
+  assert.deepEqual(items[0].region, { x: 0, y: 0, width: 0.5, height: 0.5 });
+  assert.equal(items[1].searchQuery, 'white chunky sneakers women');
+  assert.equal(items[2].searchQuery, 'Gold hoop earrings');
+});
+
+test('detection reads a bare list of pieces', () => {
+  const { items } = normalizeDetection([{ name: 'Kurta', colors: ['Maroon'] }]);
+  assert.deepEqual(items.map((i) => [i.label, i.searchQuery]), [['Kurta / Top', 'Maroon Kurta']]);
+});
+
+test('detection asks again when the first answer has no usable pieces', async () => {
+  const ai = require('../src/services/aiService');
+  const { detectItems } = require('../src/services/reverseSearch/detection');
+  const original = { generateJSON: ai.generateJSON, imagePart: ai.imagePart };
+  const prompts = [];
+  const answers = [
+    { isFashion: true, items: [{ foo: 'bar' }] },
+    { isFashion: true, items: [{ name: 'Shirt', group: 'Top', searchQuery: 'white shirt' }] },
+  ];
+  ai.imagePart = () => ({});
+  ai.generateJSON = async ({ prompt }) => { prompts.push(prompt); return answers.shift(); };
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    const { items } = await detectItems({ buffer: Buffer.from(''), mimeType: 'image/jpeg' });
+    assert.deepEqual(items.map((i) => i.label), ['Shirt / Top']);
+    assert.equal(prompts.length, 2);
+    assert.match(prompts[1], /shaped exactly like this example/);
+  } finally {
+    Object.assign(ai, original);
+    console.warn = warn;
+  }
+});
+
+test('detection does not ask again when the photo has no fashion in it', async () => {
+  const ai = require('../src/services/aiService');
+  const { detectItems } = require('../src/services/reverseSearch/detection');
+  const original = { generateJSON: ai.generateJSON, imagePart: ai.imagePart };
+  let calls = 0;
+  ai.imagePart = () => ({});
+  ai.generateJSON = async () => { calls += 1; return { isFashion: false, reason: 'A city map.' }; };
+  try {
+    await assert.rejects(detectItems({ buffer: Buffer.from(''), mimeType: 'image/jpeg' }), /city map/);
+    assert.equal(calls, 1);
+  } finally {
+    Object.assign(ai, original);
+  }
 });
 
 // --- matching ------------------------------------------------------------
