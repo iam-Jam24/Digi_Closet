@@ -1,18 +1,63 @@
-const NEUTRALS = ['white', 'black', 'grey', 'gray', 'beige', 'cream', 'navy', 'ivory', 'off-white', 'charcoal', 'tan', 'camel'];
-const isNeutral = (item) => item.colors?.some((c) => NEUTRALS.some((n) => c.toLowerCase().includes(n)));
-const isTop = (item) => ['Tops', 'Shirts', 'T-Shirts'].includes(item.category);
+import { SLOT_BY_CATEGORY } from '../constants/wardrobe.js';
 
-// A versatile capsule: each check looks at what the wardrobe actually holds,
-// and `query` is what to search for in Clothes Finder when it's missing.
+const NEUTRAL_COLOURS = /\b(white|black|grey|gray|beige|cream|navy|ivory|charcoal|tan|camel|ecru)\b/;
+const DARK_COLOURS = /\b(black|navy|indigo|charcoal|dark (blue|grey|gray)|dark wash)\b/;
+const BUTTON_SHIRTS = /\b(button ?(down|up)|oxford|dress shirt|formal shirt)\b/;
+const CASUAL_TROUSERS = /\b(cargos?|track|joggers?|sweatpants?|leggings?|lounge)\b/;
+const WARM_LAYERS = /\b(sweaters?|jumpers?|cardigans?|hoodies?|sweatshirts?|pullovers?|fleeces?|puffers?|coats?|thermal)\b/;
+
+const normalise = (text = '') => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const itemLabel = (item) => normalise([item.type, item.name].filter(Boolean).join(' '));
+const isTop = (item) => SLOT_BY_CATEGORY[item.category] === 'top';
+const hasMainColour = (item, pattern) => pattern.test(normalise(item.colors?.[0] || '') || itemLabel(item));
+
 const ESSENTIALS = [
-  { name: 'A neutral everyday top', test: (i) => isTop(i) && isNeutral(i), query: 'plain white cotton t-shirt' },
-  { name: 'A button-down shirt', test: (i) => i.category === 'Shirts', query: 'classic oxford button-down shirt' },
-  { name: 'Dark jeans or tailored trousers', test: (i) => ['Jeans', 'Trousers'].includes(i.category), query: 'dark indigo straight-fit jeans' },
-  { name: 'An outer layer', test: (i) => i.category === 'Outerwear', query: 'lightweight neutral jacket' },
-  { name: 'Everyday shoes', test: (i) => i.category === 'Footwear', query: 'white leather sneakers' },
-  { name: 'Something for formal occasions', test: (i) => i.style === 'Formal' || i.occasions?.some((o) => ['Office', 'Wedding'].includes(o)), query: 'formal blazer' },
-  { name: 'A warm layer for cold days', test: (i) => i.season?.includes('Winter'), query: 'merino wool sweater' },
-  { name: 'Accessories to finish a look', test: (i) => i.category === 'Accessories', query: 'brown leather belt' },
+  {
+    name: 'A neutral everyday top',
+    suggestion: 'A plain neutral tee',
+    reason: 'An easy base for jeans, skirts or layering.',
+    query: 'plain neutral cotton t-shirt',
+    test: (item) => isTop(item) && hasMainColour(item, NEUTRAL_COLOURS),
+  },
+  {
+    name: 'A button-down shirt',
+    suggestion: 'An Oxford or linen button-up',
+    reason: 'Wear it open as a layer or buttoned for a smarter look.',
+    query: 'classic oxford button-down shirt',
+    test: (item) => isTop(item) && BUTTON_SHIRTS.test(itemLabel(item)),
+  },
+  {
+    name: 'Dark jeans or tailored trousers',
+    suggestion: 'Dark straight-leg jeans or tailored trousers',
+    reason: 'Pairs with a tee for everyday wear or a shirt for a neater look.',
+    query: 'dark indigo straight-fit jeans or tailored trousers',
+    test: (item) => (item.category === 'Jeans' && hasMainColour(item, DARK_COLOURS))
+      || (item.category === 'Trousers' && !CASUAL_TROUSERS.test(itemLabel(item))),
+  },
+  {
+    name: 'An outer layer',
+    suggestion: 'A lightweight neutral jacket',
+    reason: 'Adds a layer on breezy days and works with several outfits.',
+    query: 'lightweight neutral jacket',
+    test: (item) => item.category === 'Outerwear',
+  },
+  { name: 'Everyday shoes', test: (item) => item.category === 'Footwear', query: 'white leather sneakers' },
+  {
+    name: 'Something for formal occasions',
+    suggestion: 'A simple blazer or a dressy outfit',
+    reason: 'Gives you an option for a ceremony or professional event.',
+    query: 'classic neutral blazer or formal dress',
+    test: (item) => ['Shirts', 'Trousers', 'Skirts', 'Dresses', 'Outerwear'].includes(item.category)
+      && (item.style === 'Formal' || item.occasions?.some((occasion) => ['Office', 'Wedding'].includes(occasion))),
+  },
+  {
+    name: 'A warm layer for cold days',
+    suggestion: 'A sweater or cardigan',
+    reason: 'Useful if you dress for colder days or travel somewhere cool.',
+    query: 'neutral sweater or cardigan',
+    test: (item) => (isTop(item) || item.category === 'Outerwear') && WARM_LAYERS.test(itemLabel(item)),
+  },
+  { name: 'Accessories to finish a look', test: (item) => item.category === 'Accessories', query: 'brown leather belt' },
 ];
 
 export function getWardrobeEssentials(items) {
