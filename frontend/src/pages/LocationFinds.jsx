@@ -15,7 +15,7 @@ import api, { getErrorMessage } from '../services/api';
 import { LocationRadar, CyclingText, CountUp, SwingingHanger } from '../components/LocationFindsBits';
 import { CategoryArt } from '../components/LocationFindsArt';
 import {
-  STORE_CATEGORIES, CATEGORY_BY_ID, SEARCH_RADIUS_KM, OCCASIONS, LOCATING_MESSAGES, SEARCHING_MESSAGES, WALK_KMH,
+  STORE_CATEGORIES, CATEGORY_BY_ID, SEARCH_RADIUS_KM, OCCASIONS, LOCATING_MESSAGES, SEARCHING_MESSAGES, WALK_KMH, HERO_MAP,
 } from '../constants/locationFinds';
 import { formatDistance, walkMinutes } from '../utils/location';
 import '../styles/location-finds.css';
@@ -24,7 +24,6 @@ import '../styles/location-finds.css';
 const NearbyStoresMap = lazy(() => import('../components/NearbyStoresMap'));
 // three.js wallpaper, loaded on its own; a CSS photo shows until it's ready.
 const LocationWallpaper = lazy(() => import('../components/LocationWallpaper'));
-const HERO_PHOTO = '/images/location-finds/hero.jpg';
 
 // Shown over the hero photo: the moments this page is for.
 const HERO_MOMENTS = [
@@ -284,9 +283,9 @@ export default function LocationFinds() {
           with three.js. The hero text sits on it; the rest scrolls up over it
           on a frosted sheet. */}
       <div className="lf-wallpaper" aria-hidden="true">
-        <div className="lf-wallpaper__photo" style={{ backgroundImage: `url(${HERO_PHOTO})` }} />
+        <div className="lf-wallpaper__photo" style={{ backgroundImage: `url(${HERO_MAP.src})` }} />
         <Suspense fallback={null}>
-          <LocationWallpaper src={HERO_PHOTO} />
+          <LocationWallpaper src={HERO_MAP.src} map={HERO_MAP} />
         </Suspense>
         <div className="lf-wallpaper__veil" />
       </div>
