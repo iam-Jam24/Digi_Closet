@@ -14,10 +14,33 @@ const ORBIT = [
   { name: 'ring', color: CATEGORY_BY_ID.bridal.color },
 ];
 
-/** Radar with a pin in the middle; `active` adds the sweep and blips. */
+/**
+ * Radar with a pin in the middle; `active` adds the sweep and blips.
+ *
+ * The pin drops in and settles with a little squash, then floats above its
+ * shadow and now and then turns to catch the light. Hovering makes it hop;
+ * clicking spins it, sends out a gold ripple and puffs the orbiting pieces
+ * outward. While searching it hops in time with the sweep.
+ */
 export function LocationRadar({ active = false, size = 'md' }) {
+  const [hops, setHops] = useState(0);
+  const [clicks, setClicks] = useState(0);
+  const [popping, setPopping] = useState(false);
+  useEffect(() => {
+    if (!clicks) return undefined;
+    const timer = setTimeout(() => setPopping(false), 900);
+    return () => clearTimeout(timer);
+  }, [clicks]);
+
+  const classes = ['lf-radar', `lf-radar--${size}`, active && 'lf-radar--active', popping && 'lf-radar--pop']
+    .filter(Boolean).join(' ');
   return (
-    <div className={`lf-radar lf-radar--${size} ${active ? 'lf-radar--active' : ''}`} aria-hidden="true">
+    <div
+      className={classes}
+      aria-hidden="true"
+      onPointerEnter={() => setHops((n) => n + 1)}
+      onClick={() => { setClicks((n) => n + 1); setPopping(true); }}
+    >
       <span className="lf-radar__ring" />
       <span className="lf-radar__ring" />
       <span className="lf-radar__ring" />
@@ -32,7 +55,15 @@ export function LocationRadar({ active = false, size = 'md' }) {
           ))}
         </span>
       )}
-      <FashionArt name="pin" color={ART_ACCENT} size={size === 'lg' ? 52 : 44} className="lf-radar__pin" />
+      {popping && <span key={clicks} className="lf-radar__burst" />}
+      <span className="lf-radar__shadow" />
+      <span className="lf-radar__pinwrap">
+        <span key={`${hops}-${clicks}`} className={`lf-radar__hop ${hops || clicks ? 'lf-radar__hop--go' : ''}`}>
+          <FashionArt name="pin" color={ART_ACCENT} size={size === 'lg' ? 52 : 44} className="lf-radar__pin" />
+          <span className="lf-radar__sparkle lf-radar__sparkle--a" />
+          <span className="lf-radar__sparkle lf-radar__sparkle--b" />
+        </span>
+      </span>
     </div>
   );
 }
