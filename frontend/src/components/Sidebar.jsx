@@ -80,7 +80,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
       <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`} aria-label="Studio navigation">
         <div className="sidebar__header">
-          <Wordmark to="/dashboard" />
+          <Wordmark to="/dashboard" variant="text" />
           <button className="sidebar__close" onClick={onClose} aria-label="Close menu">
             <X size={20} strokeWidth={1.5} />
           </button>

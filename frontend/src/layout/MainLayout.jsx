@@ -27,7 +27,7 @@ export default function MainLayout() {
           <button className="topbar__menu" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
             <Menu size={20} strokeWidth={1.5} />
           </button>
-          <Wordmark to="/dashboard" className="topbar__mark" />
+          <Wordmark to="/dashboard" variant="text" className="topbar__mark" />
           <nav className="topbar__links" aria-label="Quick links">
             {TOP_LINKS.map(({ to, label }) => (
               <NavLink key={to} to={to} className={({ isActive }) => `topbar__link ${isActive ? 'is-active' : ''}`}>{label}</NavLink>

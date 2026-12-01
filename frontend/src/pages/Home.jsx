@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Search, Heart, User, Menu, X, Plus, Equal } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Heart, User, Menu, X, Plus, Equal } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import useReveal from '../hooks/useReveal';
 import Wordmark from '../components/Wordmark';
@@ -86,21 +86,12 @@ function FooterLink({ label, href }) {
 
 function SiteNav() {
   const { isAuthenticated } = useAuth();
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-
-  // Searches stores through the Clothes Finder (sign-in required).
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const q = query.trim();
-    navigate(q ? `/finds/clothes?q=${encodeURIComponent(q)}` : '/finds/clothes');
-  };
 
   return (
     <nav className={`site-nav ${open ? 'site-nav--open' : ''}`} aria-label="Main">
       <div className="site-nav__left">
-        <Wordmark />
+        <Wordmark variant="text" />
         <ul className="site-nav__links">
           {NAV_LINKS.map(({ href, label }) => (
             <li key={href}><a href={href} onClick={() => setOpen(false)}>{label}</a></li>
@@ -118,10 +109,6 @@ function SiteNav() {
         </ul>
       </div>
       <div className="site-nav__right">
-        <form className="site-nav__search" onSubmit={handleSearch} role="search">
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Search clothes" />
-          <button type="submit" aria-label="Search"><Search size={16} strokeWidth={1.5} /></button>
-        </form>
         <Link to="/saved" className="site-nav__icon" aria-label="Wishlist"><Heart size={19} strokeWidth={1.4} /></Link>
         <Link to={isAuthenticated ? '/dashboard' : '/login'} className="site-nav__icon" aria-label={isAuthenticated ? 'Your studio' : 'Sign in'}>
           <User size={19} strokeWidth={1.4} />
@@ -313,7 +300,7 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="site-footer__top">
-          <Wordmark tone="light" />
+          <Wordmark variant="text" tone="light" />
           <p>Your personal digital fashion studio.</p>
         </div>
         <div className="site-footer__links">
