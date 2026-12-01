@@ -10,7 +10,7 @@ function Essential({ essential }) {
       <div className="essential__text">
         <p className="essential__name">{name}</p>
         {owned ? (
-          <p className="essential__note">{ownedItem || 'In your wardrobe'}</p>
+          <p className="essential__note">{ownedItem ? `You have ${ownedItem}` : 'In your wardrobe'}</p>
         ) : (
           <>
             <p className="essential__suggestion">{suggestion}</p>
