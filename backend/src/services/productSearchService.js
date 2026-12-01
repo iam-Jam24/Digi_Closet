@@ -62,27 +62,76 @@ const serpApiProvider = {
     return data.shopping_results || [];
   },
 
-  async search({ query, limit }) {
-    // Naming the stores steers Google Shopping to them (about 39 of 40
-    // results, against a handful without).
-    let results = await this.fetchResults(`${query} ${STORES.map((s) => s.name.split(' ')[0].toLowerCase()).join(' ')}`);
-    if (!results.some((p) => storeOf(p.source))) results = await this.fetchResults(query);
+  // anyStore: keep listings from every shop Google Shopping indexes, not only
+  // the stores in STORES (Reverse Fashion Search uses this; the Clothes
+  // Finder keeps the default).
+  async search({ query, limit, anyStore = false }) {
+    let results;
+    if (anyStore) {
+      results = await this.fetchResults(query);
+    } else {
+      // Naming the stores steers Google Shopping to them (about 39 of 40
+      // results, against a handful without).
+      results = await this.fetchResults(`${query} ${STORES.map((s) => s.name.split(' ')[0].toLowerCase()).join(' ')}`);
+      if (!results.some((p) => storeOf(p.source))) results = await this.fetchResults(query);
+    }
 
     return results
-      .filter((p) => p.title && p.product_link && typeof p.extracted_price === 'number' && storeOf(p.source))
+      .filter((p) => p.title && (p.product_link || p.link) && typeof p.extracted_price === 'number' && (anyStore || storeOf(p.source)))
       .slice(0, limit)
       .map((p) => ({
-        id: p.product_id || p.product_link,
+        id: p.product_id || p.product_link || p.link,
         title: p.title,
         price: Math.round(p.extracted_price),
         priceText: p.price,
-        merchant: storeOf(p.source).name,
+        merchant: storeOf(p.source)?.name || String(p.source || '').trim() || null,
         imageUrl: p.thumbnail || null,
-        link: p.product_link,
+        link: p.product_link || p.link,
         rating: p.rating ?? null,
         reviews: p.reviews ?? null,
         description: p.snippet || (p.extensions || []).join(' · '),
+        // Extra fields Google Shopping sometimes reports; existing callers ignore them.
+        merchantLink: /^https?:\/\//i.test(p.link || '') ? p.link : null,
+        oldPrice: typeof p.extracted_old_price === 'number' ? Math.round(p.extracted_old_price) : null,
+        oldPriceText: p.old_price || null,
+        tag: p.tag || null,
+        // Token for offers(): the stores selling this exact product, with
+        // their own product-page links.
+        offerToken: typeof p.immersive_product_page_token === 'string' ? p.immersive_product_page_token : null,
       }));
+  },
+
+  // The stores selling one product (Google's product panel), each with a
+  // direct link to its product page. One SerpApi search per call.
+  async offers(token) {
+    const params = new URLSearchParams({ engine: 'google_immersive_product', page_token: token, api_key: env.PRODUCT_SEARCH_API_KEY });
+    let res;
+    try {
+      res = await fetch(`https://serpapi.com/search.json?${params}`, { signal: AbortSignal.timeout(20000) });
+    } catch {
+      const error = new Error('The store took too long to answer. Please try again.');
+      error.statusCode = 504;
+      throw error;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.error) {
+      const err = new Error(`Store lookup failed: ${data.error || res.statusText}`);
+      err.statusCode = res.status === 401 ? 502 : 503;
+      throw err;
+    }
+    const product = data.product_results || {};
+    return {
+      brand: product.brand || null,
+      stores: (product.stores || [])
+        .filter((s) => s.name && /^https?:\/\//i.test(s.link || ''))
+        .map((s) => ({
+          name: s.name,
+          link: s.link,
+          title: s.title || null,
+          price: typeof s.extracted_price === 'number' ? Math.round(s.extracted_price) : null,
+          priceText: s.price || null,
+        })),
+    };
   },
 };
 
@@ -111,7 +160,13 @@ class ProductSearchService {
     return Boolean(this.provider);
   }
 
-  async search({ query, minPrice, maxPrice, limit = 12 }) {
+  /** Stores selling one product, or null when the provider can't tell. */
+  async offers(token) {
+    if (!this.provider?.offers) return null;
+    return this.provider.offers(token);
+  }
+
+  async search({ query, minPrice, maxPrice, limit = 12, anyStore = false }) {
     const base = {
       configured: this.isConfigured,
       provider: this.provider?.name || null,
@@ -122,7 +177,7 @@ class ProductSearchService {
     }
 
     // Fetch extra so enough remain after the price filter.
-    const products = await this.provider.search({ query, limit: limit * 4 });
+    const products = await this.provider.search({ query, limit: limit * 4, anyStore });
     // Providers treat price bounds as hints, so enforce them here.
     const inRange = products
       .filter((p) => (!maxPrice || p.price <= maxPrice) && (!minPrice || p.price >= minPrice))
