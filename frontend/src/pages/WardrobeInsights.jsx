@@ -162,7 +162,7 @@ export default function WardrobeInsights() {
               {e.owned ? (
                 <span className="essential__note">In your wardrobe</span>
               ) : (
-                <Link to={`/shopping/finder?q=${encodeURIComponent(e.query)}`} className="essential__find"><Search size={13} /> Find one</Link>
+                <Link to={`/finds/clothes?q=${encodeURIComponent(e.query)}`} className="essential__find"><Search size={13} /> Find one</Link>
               )}
             </li>
           ))}

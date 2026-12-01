@@ -53,7 +53,7 @@ const SPREADS = [
 const INDEX = [
   { name: 'AI Personal Colour Template', text: 'The colours that feel like you, read from a single portrait.', image: img('knit-rail'), to: '/colors' },
   { name: 'AI Fashion Chatbot', text: 'A personal style conversation, whenever you need one.', image: img('shirt-and-tie'), to: '/chat' },
-  { name: 'AI Smart Clothes Finder', text: 'Describe your next favourite piece. Find it in real stores.', image: img('white-shirts-rail'), to: '/shopping/finder' },
+  { name: 'AI Smart Clothes Finder', text: 'Describe your next favourite piece. Find it in real stores.', image: img('white-shirts-rail'), to: '/finds/clothes' },
   { name: 'Weather-Based Recommendations', text: 'Dress for what’s outside, every morning.', image: img('flatlay-knit-beanie'), to: '/recommendations' },
   { name: 'Smart Outfit Planner', text: 'A week, well dressed. One look per day.', image: img('flatlay-boots-belt'), to: '/planner' },
   { name: 'Wardrobe Gap Analysis', text: 'Make every piece count, and know exactly what’s missing.', image: img('white-brown-rail'), to: '/insights' },
@@ -94,7 +94,7 @@ function SiteNav() {
   const handleSearch = (e) => {
     e.preventDefault();
     const q = query.trim();
-    navigate(q ? `/shopping/finder?q=${encodeURIComponent(q)}` : '/shopping/finder');
+    navigate(q ? `/finds/clothes?q=${encodeURIComponent(q)}` : '/finds/clothes');
   };
 
   return (

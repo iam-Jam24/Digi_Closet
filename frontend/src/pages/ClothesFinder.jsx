@@ -134,7 +134,7 @@ export default function ClothesFinder() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        eyebrow="Discover"
+        eyebrow="Finds"
         title="Find your next favourite piece."
         subtitle="Describe what you want in your own words, with colour, style, size or budget, and we'll search for it."
         image="/images/editorial/white-shirts-rail.jpg"
