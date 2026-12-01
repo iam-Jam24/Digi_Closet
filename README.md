@@ -62,10 +62,13 @@ Most fashion apps don't help: they ignore what you already own and push new purc
 
 ### Discover and plan
 - **Weather Looks**: outfit ideas for today's forecast.
-- **Clothes Finder**: describe what you want in plain words and get real products from **Myntra, AJIO, Amazon, Flipkart and Nykaa Fashion**.
 - **Budget Planner**: a shopping list that fills real wardrobe gaps within your budget.
-- **Location Finds**: physical clothing stores, boutiques and ethnic-wear shops within 5 km, sorted by speciality (ethnic, bridal, formal, streetwear…), on a map with directions.
 - **Outfit Calendar**: plan outfits by date and track what you've worn.
+
+### Finds
+- **Location Finds**: physical clothing stores, boutiques and ethnic-wear shops within 5 km, sorted by speciality (ethnic, bridal, formal, streetwear…), on a map with directions.
+- **Clothes Finder**: describe what you want in plain words and get real products from **Myntra, AJIO, Amazon, Flipkart and Nykaa Fashion**.
+- **Reverse Fashion Search**: upload a photo or paste an image link. Each clothing piece and accessory in it is detected, and similar products are found in shops across the web (Google Shopping through SerpApi, so it needs `PRODUCT_SEARCH_API_KEY`). Every find shows a match score, its price and a link to the shop's own product page, and **Build Your Look** puts the outfit together within a budget.
 
 ### Account
 - Sign in with **email and password**, **Google** or **phone number (OTP)**.

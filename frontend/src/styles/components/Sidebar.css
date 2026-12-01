@@ -48,6 +48,11 @@
   text-transform: uppercase;
   color: var(--text-muted);
 }
+/* A group label that opens that section's overview (Finds). */
+.sidebar__section-link { display: inline-flex; align-items: center; gap: 0.25rem; align-self: flex-start; transition: color var(--transition-fast); }
+.sidebar__section-link svg { opacity: 0.55; transition: opacity var(--transition-fast); }
+.sidebar__section-link:hover, .sidebar__section-link.is-active { color: var(--text-heading); }
+.sidebar__section-link:hover svg, .sidebar__section-link.is-active svg { opacity: 1; }
 .sidebar__link {
   position: relative;
   display: flex;

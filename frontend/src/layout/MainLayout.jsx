@@ -10,7 +10,7 @@ const TOP_LINKS = [
   { to: '/dashboard', label: 'Overview' },
   { to: '/wardrobe', label: 'Wardrobe' },
   { to: '/chat', label: 'AI Stylist' },
-  { to: '/shopping/finder', label: 'Discover' },
+  { to: '/finds', label: 'Finds' },
 ];
 
 export default function MainLayout() {
