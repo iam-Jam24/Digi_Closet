@@ -6,6 +6,9 @@ const BUTTON_SHIRTS = /\b(button ?(down|up)|oxford|dress shirt|formal shirt)\b/;
 const CASUAL_TROUSERS = /\b(cargos?|track|joggers?|sweatpants?|leggings?|lounge)\b/;
 const EVERYDAY_SHOES = /\b(sneakers?|trainers?|flats?|loafers?|sandals?|walking shoes?|slip ons?|ankle boots?)\b/;
 const DRESSIER_SHOES = /\b(loafers?|derby|derbies|oxfords?|brogues?|pumps?|heels?|dress shoes?|formal shoes?|dress flats?)\b/;
+const BELTS = /\bbelts?\b(?!\s+bags?\b)/;
+const BAGS = /\b(bags?|handbags?|totes?|back ?packs?|cross ?body|satchels?|purses?)\b/;
+const FINISHING_ACCESSORIES = /\b(watch(?:es)?|wristwatch(?:es)?|jewel(?:ry|lery)|necklaces?|pendants?|chains?|bracelets?|bangles?|earrings?|rings?)\b/;
 const WARM_LAYERS = /\b(sweaters?|jumpers?|cardigans?|hoodies?|sweatshirts?|pullovers?|fleeces?|puffers?|coats?|thermal)\b/;
 
 const normalise = (text = '') => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -74,7 +77,27 @@ const ESSENTIALS = [
     query: 'neutral sweater or cardigan',
     test: (item) => (isTop(item) || item.category === 'Outerwear') && WARM_LAYERS.test(itemLabel(item)),
   },
-  { name: 'Accessories to finish a look', test: (item) => item.category === 'Accessories', query: 'brown leather belt' },
+  {
+    name: 'A versatile belt',
+    suggestion: 'A plain belt in black or brown',
+    reason: 'An option for trousers with belt loops or a belted layer.',
+    query: 'plain black or brown belt',
+    test: (item) => item.category === 'Accessories' && BELTS.test(itemLabel(item)),
+  },
+  {
+    name: 'An everyday bag',
+    suggestion: 'A simple tote, crossbody or backpack',
+    reason: 'Pick a shape that fits what you carry most days.',
+    query: 'neutral everyday tote crossbody or backpack',
+    test: (item) => item.category === 'Accessories' && BAGS.test(itemLabel(item)),
+  },
+  {
+    name: 'A finishing accessory',
+    suggestion: 'A simple watch or everyday jewellery',
+    reason: 'An easy detail to repeat across different looks.',
+    query: 'simple everyday watch or minimal jewellery',
+    test: (item) => item.category === 'Accessories' && FINISHING_ACCESSORIES.test(itemLabel(item)),
+  },
 ];
 
 export function getWardrobeEssentials(items) {
