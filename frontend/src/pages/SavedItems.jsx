@@ -136,7 +136,7 @@ export default function SavedItems() {
             title="No saved products yet"
             description="Bookmark products from the Clothes Finder to compare them later."
             actionLabel="Open Clothes Finder"
-            onAction={() => navigate('/shopping/finder')}
+            onAction={() => navigate('/finds/clothes')}
           />
         ) : (
           <div className="sf-grid">

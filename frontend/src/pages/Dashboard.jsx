@@ -47,7 +47,7 @@ const QUICK = [
   { label: 'Create your next look', to: '/outfits', image: img('flatlay-blazer') },
   { label: 'Try a new look', to: '/try-on', image: img('black-blazer-hanger') },
   { label: 'Elevate my style', to: '/makeover', image: img('watch-hand') },
-  { label: 'Find something new', to: '/shopping/finder', image: img('colour-rail') },
+  { label: 'Find something new', to: '/finds/clothes', image: img('colour-rail') },
 ];
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
