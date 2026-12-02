@@ -321,6 +321,7 @@ export default function ColorAnalyzer() {
   const { showToast } = useToast();
   const [saved, setSaved] = useState(null);
   const [loadingSaved, setLoadingSaved] = useState(true);
+  const [analysisProvider, setAnalysisProvider] = useState(null);
   const [draft, setDraft] = useState(null);
   const [draftSource, setDraftSource] = useState(null);
   const [editing, setEditing] = useState(false);
@@ -337,7 +338,10 @@ export default function ColorAnalyzer() {
 
   useEffect(() => {
     api.get('/colors/palette')
-      .then(({ data }) => setSaved(data.data.palette))
+      .then(({ data }) => {
+        setSaved(data.data.palette);
+        setAnalysisProvider(data.data.analysisProvider);
+      })
       .catch((err) => setError(getErrorMessage(err, 'Could not load your saved palette.')))
       .finally(() => setLoadingSaved(false));
   }, []);
@@ -506,7 +510,7 @@ export default function ColorAnalyzer() {
               </ul>
               <label className="cp-consent">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                <span>I agree to send these photos to Google Gemini for analysis. DigiCloset does not store the photos, only the results.</span>
+                <span>I agree to send these photos to {analysisProvider || 'DigiCloset’s AI provider'} for analysis. DigiCloset processes the photos temporarily and saves the results I choose to keep.</span>
               </label>
               {disclaimer}
               {error && (

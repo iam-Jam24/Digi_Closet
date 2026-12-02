@@ -1,3 +1,4 @@
+const env = require('../config/env');
 const stylistService = require('../services/stylistService');
 
 const hasPalette = (palette) => palette?.recommendedColors?.length > 0;
@@ -10,7 +11,7 @@ const analyzePersonalPalette = async (req, res, next) => {
     if (req.body.consent !== 'true') {
       return res.status(400).json({
         success: false,
-        message: 'Please confirm you consent to sending these photos to Google Gemini for analysis.',
+        message: 'Please confirm you consent to sending these photos to the AI provider for analysis.',
       });
     }
     const face = req.files?.image?.[0];
@@ -35,7 +36,8 @@ const analyzePersonalPalette = async (req, res, next) => {
 const getPersonalPalette = async (req, res, next) => {
   try {
     const palette = req.user.colorPalette;
-    res.json({ success: true, data: { palette: hasPalette(palette) ? palette : null } });
+    const analysisProvider = env.AI_PROVIDER === 'gemini' ? 'Google Gemini' : 'Groq';
+    res.json({ success: true, data: { palette: hasPalette(palette) ? palette : null, analysisProvider } });
   } catch (error) {
     next(error);
   }

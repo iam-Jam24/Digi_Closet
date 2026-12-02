@@ -431,21 +431,25 @@ const text = (value, max) => (typeof value === 'string' ? value.trim().slice(0, 
 const list = (value) => (Array.isArray(value) ? value : []);
 
 const cleanSwatches = (value, max = 12) => list(value)
-  .filter((s) => s && typeof s.name === 'string' && s.name.trim() && HEX.test(s.hex))
-  .slice(0, max)
-  .map((s) => ({ name: text(s.name, 40), hex: s.hex.toUpperCase(), note: text(s.note, 200) }));
+  .map((s) => ({
+    name: text(s?.name, 40),
+    hex: typeof s?.hex === 'string' ? s.hex.trim().toUpperCase() : '',
+    note: text(s?.note, 200),
+  }))
+  .filter((s) => s.name && HEX.test(s.hex))
+  .slice(0, max);
 
 const PIECES = ['tops', 'trousers', 'jackets', 'dresses', 'shoes', 'accessories'];
 
 /**
- * Validates a palette from Gemini or from the client (a saved or edited one):
+ * Validates a palette from the AI provider or from the client (a saved or edited one):
  * unknown enum values fall back to "not known", bad colours are dropped and
  * text is length-capped. Never invents values that weren't supplied.
  */
 function normalizePalette(raw = {}) {
   return {
     season: pick(raw.season, ['Spring', 'Summer', 'Autumn', 'Winter'], 'Unknown'),
-    skinTone: pick(raw.skinTone, SKIN_TONES, null),
+    skinTone: pick(text(raw.skinTone, 40).toLowerCase().replace(/[\s_]+/g, '-'), SKIN_TONES, null),
     undertone: pick(raw.undertone, UNDERTONES, 'uncertain'),
     undertoneNote: text(raw.undertoneNote, 300),
     veinColor: pick(raw.veinColor, VEIN_COLORS, 'not-provided'),
@@ -481,7 +485,7 @@ async function analyzeColorPalette({ face, wrist, user }) {
   const images = [ai.imagePart(face.buffer, face.mimeType)];
   if (wrist) images.push(ai.imagePart(wrist.buffer, wrist.mimeType));
 
-  const result = await ai.generateJSON({
+  const request = {
     systemInstruction: `${STYLIST_RULES}
 You are acting as a personal colour consultant. You may describe visible colouring (skin tone and undertone, hair and eye colour) only as needed for clothing colour advice.
 Skin tone and undertone are styling estimates from a photo, never medical or definitive classifications.`,
@@ -489,18 +493,18 @@ Skin tone and undertone are styling estimates from a photo, never medical or def
     images,
     prompt: `Image 1 is the person's face.${wrist ? ' Image 2 is the inside of their wrist, for vein colour.' : ' No wrist photo was provided.'}
 
-1. Check the photos. If no face is clearly visible in image 1 (too dark, blurry, covered, or not a person), set isSuitable to false and explain in unsuitableReason.
+1. Check the photos. If no face is clearly visible in image 1 (too dark, blurry, covered, or not a person), set isSuitable to false, explain in unsuitableReason, set skinTone to "unknown" and recommendedColors to []. Otherwise set isSuitable to true.
    Rate photoQuality: "poor" for coloured or artificial light, heavy filters, strong shadows or blur; "fair" for some colour cast; "good" for clear natural daylight.
    Say any lighting caveat in lightingNote. With "poor" quality, confidence must be "low".
-2. From the face, estimate skinTone (the visible depth of skin colour) and undertone, with a one-sentence undertoneNote on what you saw (e.g. how gold or silver tones read against the skin).
+2. From a suitable face photo, estimate skinTone (the visible depth of skin colour) using one of: ${SKIN_TONES.join(', ')}. Estimate undertone with a one-sentence undertoneNote on what you saw (e.g. how gold or silver tones read against the skin).
    Use "uncertain" if lighting makes the undertone impossible to judge.
 3. ${wrist
     ? 'First decide veinsClearlyVisible: true only if image 2 shows the inner (palm-side) wrist with distinct veins in focus. The back of a hand, fingers, a watch, blurry or shadowed skin all mean false. Only when true, classify the vein colour as blue-purple, green or blue-green; otherwise use "inconclusive". Explain briefly in veinNote (if false, say what would make the photo usable).'
     : 'Set veinColor to "inconclusive" and veinNote to an empty string: there is no wrist photo, and vein colour must never be inferred from a face.'}
 4. Build a personalised palette from the combined analysis (do not use a stock list for the undertone):
-   - recommended: 8-10 clothing colours; each note says why it works for this person.
-   - neutrals: 4-5 base neutrals; experiment: 3-4 accents to try.
-   - avoid: 3-4 colours to use less, each note explaining the effect, kindly (they are not forbidden; preference and pairing matter).
+   - recommendedColors: 8-10 clothing colours (at least 3), each with a name, a #RRGGBB hex, and a note on why it works for this person.
+   - neutralColors: 4-5 base neutrals; experimentColors: 3-4 accents to try.
+   - avoidColors: 3-4 colours to use less, each note explaining the effect, kindly (they are not forbidden; preference and pairing matter).
    - metals: recommend 1-3 metal finishes (e.g. gold, silver, rose gold, champagne gold, bronze, gunmetal) with a realistic metal hex and a why-note, and 1-2 to use less. Allow mixed metals where they suit; do not assume warm means only gold or cool means only silver.
    - combinations: 4 outfit colour combinations, each with 2-3 hexes, a one-line usage, and how to wear them as tops, trousers, jackets, dresses, shoes and accessories (one short phrase each).
    - guide: for each category (everyday, formal, casual, festive, accessories, neutrals, contrast) give 2-4 colours and a short tip.${preferences ? `\n\nTailor the palette and guide to this style profile:\n${preferences}` : ''}`,
@@ -512,7 +516,7 @@ Skin tone and undertone are styling estimates from a photo, never medical or def
         photoQuality: { type: 'string', enum: ['good', 'fair', 'poor'] },
         lightingNote: { type: 'string' },
         confidence: { type: 'string', enum: ['low', 'medium', 'high'] },
-        skinTone: { type: 'string', enum: SKIN_TONES },
+        skinTone: { type: 'string', enum: [...SKIN_TONES, 'unknown'] },
         undertone: { type: 'string', enum: UNDERTONES },
         undertoneNote: { type: 'string' },
         veinsClearlyVisible: { type: 'boolean' },
@@ -521,10 +525,10 @@ Skin tone and undertone are styling estimates from a photo, never medical or def
         season: { type: 'string', enum: ['Spring', 'Summer', 'Autumn', 'Winter'] },
         contrast: { type: 'string', enum: ['low', 'medium', 'high'] },
         summary: { type: 'string', description: '2-3 friendly sentences' },
-        recommended: swatchList('8-10 core clothing colours', 'Why this colour works for this person, one sentence'),
-        neutrals: swatchList('4-5 base neutrals'),
-        experiment: swatchList('3-4 accent colours to try'),
-        avoid: swatchList('3-4 colours to use less', 'Why to use it less, and how to wear it if loved'),
+        recommendedColors: swatchList('8-10 core clothing colours (at least 3 for a suitable photo)', 'Why this colour works for this person, one sentence'),
+        neutralColors: swatchList('4-5 base neutrals'),
+        experimentColors: swatchList('3-4 accent colours to try'),
+        avoidColors: swatchList('3-4 colours to use less', 'Why to use it less, and how to wear it if loved'),
         recommendedMetals: swatchList('1-3 metal finishes that suit', 'Why it suits'),
         lessFlatteringMetals: swatchList('1-2 metal finishes to use less', 'Why, kindly'),
         combinations: {
@@ -558,33 +562,40 @@ Skin tone and undertone are styling estimates from a photo, never medical or def
           },
         },
       },
-      required: ['isSuitable'],
+      required: ['isSuitable', 'skinTone', 'recommendedColors'],
     },
-  });
+  };
 
-  if (!result.isSuitable) {
-    throw new AIError(text(result.unsuitableReason, 300) || 'A clear, front-facing photo in natural light is needed.', 422);
+  const retryPrompt = `${request.prompt}\n\nThe first response was incomplete. For a suitable face photo, include isSuitable: true, a skinTone from the listed options, and at least three named #RRGGBB swatches in recommendedColors.`;
+  let detail;
+  for (const prompt of [request.prompt, retryPrompt]) {
+    const result = await ai.generateJSON({ ...request, prompt });
+    if (result?.isSuitable === false) {
+      throw new AIError(text(result.unsuitableReason, 300) || 'A clear, front-facing photo in natural light is needed.', 422);
+    }
+
+    const palette = normalizePaletteAnalysis(result ?? {}, wrist);
+    if (result?.isSuitable === true && palette.skinTone && palette.recommendedColors.length >= 3) return palette;
+
+    detail = `Colour analysis: suitability supplied=${typeof result?.isSuitable === 'boolean'}, valid skin tone supplied=${Boolean(palette.skinTone)}, valid recommended colours=${palette.recommendedColors.length}.`;
   }
+  throw new AIError('The AI stylist returned an incomplete analysis. Please try again.', 502, { detail });
+}
 
-  const palette = normalizePalette({
+function normalizePaletteAnalysis(result, wrist) {
+  return normalizePalette({
     ...result,
-    recommendedColors: result.recommended,
-    neutralColors: result.neutrals,
-    experimentColors: result.experiment,
-    avoidColors: result.avoid,
-    // Vein colour comes only from a wrist photo with veins the model confirms
-    // it can see, whatever colour it reports otherwise.
+    // Accept the previous field names when a model still returns them.
+    recommendedColors: result.recommendedColors ?? result.recommended,
+    neutralColors: result.neutralColors ?? result.neutrals,
+    experimentColors: result.experimentColors ?? result.experiment,
+    avoidColors: result.avoidColors ?? result.avoid,
+    // Verify wrist visibility before reporting a vein colour.
     veinColor: !wrist ? 'not-provided'
       : (result.veinsClearlyVisible === true && VEIN_RESULTS.includes(result.veinColor) ? result.veinColor : 'inconclusive'),
     veinNote: wrist ? result.veinNote : '',
-    // A poor photo can't support a confident reading.
     confidence: result.photoQuality === 'poor' ? 'low' : result.confidence,
   });
-
-  if (!palette.skinTone || palette.recommendedColors.length < 3) {
-    throw new AIError('The AI stylist returned an incomplete analysis. Please try again.', 502);
-  }
-  return palette;
 }
 
 // ---------------------------------------------------------------------------
