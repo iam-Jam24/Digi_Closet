@@ -15,6 +15,9 @@ if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
 // Database
 connectDB();
 
+// Trends & Tips: refreshes publisher feeds and trend photos on a schedule.
+require('./services/trends/scheduler').start();
+
 // Middleware
 // CLIENT_URL (comma-separated) limits which sites may call the API.
 // Unset allows any origin, which is fine for local development.
