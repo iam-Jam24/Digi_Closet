@@ -18,6 +18,7 @@ const chatRoutes = require('./chatRoutes');
 const weatherRoutes = require('./weatherRoutes');
 const locationFindsRoutes = require('./locationFindsRoutes');
 const reverseSearchRoutes = require('./reverseSearchRoutes');
+const trendsRoutes = require('./trendsRoutes');
 
 const router = express.Router();
 
@@ -35,6 +36,7 @@ router.use('/chat', chatRoutes);
 router.use('/weather', weatherRoutes);
 router.use('/location-finds', locationFindsRoutes);
 router.use('/finds/reverse-search', reverseSearchRoutes);
+router.use('/trends', trendsRoutes);
 
 // Health check
 router.get('/health', (req, res) => {
