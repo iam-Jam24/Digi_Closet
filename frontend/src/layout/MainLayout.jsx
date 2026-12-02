@@ -11,6 +11,7 @@ const TOP_LINKS = [
   { to: '/wardrobe', label: 'Wardrobe' },
   { to: '/chat', label: 'AI Stylist' },
   { to: '/finds', label: 'Finds' },
+  { to: '/trends', label: 'Trends' },
 ];
 
 export default function MainLayout() {

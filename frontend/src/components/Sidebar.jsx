@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid, Shirt, Wand2, Camera, WandSparkles, Palette, Sparkles, MessageCircle,
-  Search, CloudSun, Wallet, MapPinned, ScanSearch, CalendarDays, ChartNoAxesColumn, Heart, User, Settings, LogOut, X, ArrowUpRight,
+  Search, CloudSun, Wallet, MapPinned, ScanSearch, CalendarDays, ChartNoAxesColumn, Heart, TrendingUp, Globe2, Leaf, User, Settings, LogOut, X, ArrowUpRight,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Wordmark from './Wordmark';
@@ -34,6 +34,16 @@ const navGroups = [
       { to: '/finds/location', label: 'Location Finds', icon: MapPinned },
       { to: '/finds/clothes', label: 'Clothes Finder', icon: Search },
       { to: '/finds/reverse-search', label: 'Reverse Fashion Search', icon: ScanSearch },
+    ],
+  },
+  {
+    label: 'Trends & Tips',
+    // Like Finds, the label opens the Trends & Tips index.
+    to: '/trends',
+    items: [
+      { to: '/trends/fashion', label: 'Fashion Trends', icon: TrendingUp },
+      { to: '/trends/standards', label: 'Fashion Standard Analytics', icon: Globe2 },
+      { to: '/trends/tips', label: 'Tips', icon: Leaf },
     ],
   },
   {

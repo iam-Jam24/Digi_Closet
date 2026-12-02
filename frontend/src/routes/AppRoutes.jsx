@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -28,6 +29,15 @@ import WardrobeInsights from '../pages/WardrobeInsights';
 import Chatbot from '../pages/Chatbot';
 import SavedItems from '../pages/SavedItems';
 import Settings from '../pages/Settings';
+
+// Trends & Tips loads on demand: it carries its own styles, content and 3D scenes.
+const TTLayout = lazy(() => import('../features/trends/components/TTLayout'));
+const TrendsOverview = lazy(() => import('../features/trends/pages/TrendsOverview'));
+const FashionTrends = lazy(() => import('../features/trends/pages/FashionTrends'));
+const FashionStandards = lazy(() => import('../features/trends/pages/FashionStandards'));
+const StandardsLocation = lazy(() => import('../features/trends/pages/StandardsLocation'));
+const StandardsCompare = lazy(() => import('../features/trends/pages/StandardsCompare'));
+const Tips = lazy(() => import('../features/trends/pages/Tips'));
 
 function RedirectIfAuth({ children }) {
   const { isAuthenticated, loading, authInProgress } = useAuth();
@@ -85,6 +95,16 @@ export default function AppRoutes() {
         <Route path="/finds/location" element={<LocationFinds />} />
         <Route path="/finds/clothes" element={<ClothesFinder />} />
         <Route path="/finds/reverse-search" element={<ReverseFashionSearch />} />
+
+        {/* Trends & Tips: fashion trends, fashion standards, tips */}
+        <Route path="/trends" element={<Suspense fallback={<div className="tt-loading" />}><TTLayout /></Suspense>}>
+          <Route index element={<TrendsOverview />} />
+          <Route path="fashion" element={<FashionTrends />} />
+          <Route path="standards" element={<FashionStandards />} />
+          <Route path="standards/compare" element={<StandardsCompare />} />
+          <Route path="standards/:slug" element={<StandardsLocation />} />
+          <Route path="tips" element={<Tips />} />
+        </Route>
 
         {/* Old URLs from before the pages were consolidated */}
         <Route path="/wardrobe/analyzer" element={<Navigate to="/wardrobe" replace />} />
