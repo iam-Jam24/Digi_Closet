@@ -11,7 +11,7 @@
 [![Groq](https://img.shields.io/badge/AI-Groq-F55036)](https://console.groq.com/)
 [![License: ISC](https://img.shields.io/badge/License-ISC-yellow.svg)](https://opensource.org/licenses/ISC)
 
-**Live demo:** [digi-closet-iota.vercel.app](https://digi-closet-iota.vercel.app) · **API:** [digi-closet-1.onrender.com](https://digi-closet-1.onrender.com/api/health)
+**Deployment links** · [Web app](https://digi-closet-iota.vercel.app) · [API health](https://digi-closet-1.onrender.com/api/health)
 
 DigiCloset turns your wardrobe into a digital closet. Add photos of your clothes to plan outfits, get feedback on your looks, try on new pieces virtually and shop for gaps in your wardrobe. Explore fashion trends by language edition, compare style across places and browse tips for your local weather.
 
@@ -133,11 +133,11 @@ flowchart LR
 
 ### Prerequisites
 
-- **Node.js** 18 or newer
-- **MongoDB** 6 or newer running locally, or a MongoDB Atlas connection string
+- **Node.js** 24.12 or newer for the full project. The backend alone requires Node.js 22.12 or newer.
+- **MongoDB** running locally, or a MongoDB Atlas connection string
 - **Java**, needed by the Firebase Auth Emulator
 - **Firebase CLI**: `npm install -g firebase-tools`
-- A **Groq API key** from [console.groq.com/keys](https://console.groq.com/keys) (free)
+- For AI text and vision, set a [Groq API key](https://console.groq.com/keys) or configure Gemini.
 
 ### 1. Clone and install
 
@@ -145,8 +145,8 @@ flowchart LR
 git clone https://github.com/iam-Jam24/Digi_Closet.git
 cd Digi_Closet
 
-cd backend && npm install && cd ..
-cd frontend && npm install && cd ..
+(cd backend && npm ci)
+(cd frontend && npm ci)
 ```
 
 ### 2. Set up environment files
@@ -156,7 +156,7 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-Locally, the defaults use the Firebase Auth Emulator and local storage, so the only value you need is `GROQ_API_KEY` in `backend/.env`. Everything else is optional (see below).
+The defaults use local MongoDB, the Firebase Auth Emulator and local image storage. Set `GROQ_API_KEY` in `backend/.env` to enable AI text and vision, or set `AI_PROVIDER=gemini` and provide `GEMINI_API_KEY`. Add the optional integration keys below for live shopping results or Google Places listings.
 
 > **Never commit your `.env` files.** They are already in `.gitignore`.
 
@@ -165,7 +165,7 @@ Locally, the defaults use the Firebase Auth Emulator and local storage, so the o
 Open four terminal tabs:
 
 ```bash
-# 1. Database
+# 1. Database (skip if MongoDB is already running or you use Atlas)
 cd backend && npm run db:start
 
 # 2. Local sign-in emulator
@@ -178,9 +178,7 @@ cd backend && npm run dev
 cd frontend && npm run dev
 ```
 
-Open **http://localhost:5173** and create an account. Check **http://localhost:5001/api/health** to see which AI provider, image providers and product search are active.
-
-A longer walkthrough is in [`docs/setup-guide.md`](docs/setup-guide.md).
+Open **http://localhost:5173** and create an account. The Auth Emulator UI runs at **http://localhost:4000**. Check **http://localhost:5001/api/health** for the database connection and configuration reported for AI, image generation, product search and Location Finds.
 
 ---
 
@@ -194,15 +192,18 @@ Every setting is explained in [`backend/.env.example`](backend/.env.example) and
 | `GROQ_API_KEY` | All AI text and photo features | Yes (with `AI_PROVIDER=groq`) |
 | `AI_PROVIDER` | `groq` (default) or `gemini` | No |
 | `GEMINI_API_KEY` | Gemini text (if chosen) and Gemini image generation | Optional |
-| `HF_TOKEN` | Larger free Hugging Face GPU quota for try-on and makeover | Recommended |
+| `HF_TOKEN` | Higher Hugging Face ZeroGPU quota for try-on and makeover | Optional |
 | `OPENROUTER_API_KEY` | Paid fallback for try-on and makeover images | Optional |
 | `IMAGE_GENERATION_PROVIDERS` | Order of image providers, e.g. `gemini,huggingface,openrouter` | No |
-| `PRODUCT_SEARCH_API_KEY` | Live products in Clothes Finder and Style Makeover (SerpApi) | Optional |
-| `CLOUDINARY_URL` | Image storage in production | Production only |
+| `PRODUCT_SEARCH_API_KEY` | Live Google Shopping listings via SerpApi, including Reverse Fashion Search | Optional |
+| `GOOGLE_PLACES_API_KEY` | Google Places results in Location Finds | Optional |
+| `TRENDS_REFRESH` | Set to `off` to disable scheduled trend refreshes | Optional |
+| `TRENDS_USER_AGENT` | Identify your deployment when requesting publisher feeds and Wikimedia data | Optional |
+| `CLOUDINARY_URL` or `FIREBASE_STORAGE_BUCKET` | Persistent image storage. Cloudinary takes precedence when both are set. | Production |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Firebase Admin in production | Production only |
 | `CLIENT_URL` | Allowed frontend URL(s) for CORS | Production only |
 
-The frontend needs `VITE_API_BASE_URL`, the `VITE_FIREBASE_*` web config and `VITE_USE_FIREBASE_EMULATOR` (see `frontend/.env.example`).
+For production, set `VITE_API_BASE_URL` to the backend URL ending in `/api`, fill in `VITE_FIREBASE_*`, and set `VITE_USE_FIREBASE_EMULATOR=false`. Leave the API base URL blank locally to use the Vite proxy. See [`frontend/.env.example`](frontend/.env.example) for optional map tile settings.
 
 ---
 
@@ -227,6 +228,7 @@ The frontend needs `VITE_API_BASE_URL`, the `VITE_FIREBASE_*` web config and `VI
 | `npm run build` | Build for production |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Lint the code with Oxlint |
+| `node --test test/*.test.js` | Run the frontend tests |
 
 ---
 
@@ -234,11 +236,11 @@ The frontend needs `VITE_API_BASE_URL`, the `VITE_FIREBASE_*` web config and `VI
 
 | Part | Host | Notes |
 |------|------|-------|
-| Frontend | **Vercel** | Root directory `frontend`, build `npm run build`, output `dist`. Set the `VITE_*` variables. |
-| Backend | **Render** | Root directory `backend`, start `npm start`. Set the production variables above. |
-| Database | **MongoDB Atlas** | Allow Render's outbound IPs (or `0.0.0.0/0`) in Network Access. |
+| Frontend | **Vercel** | Root directory `frontend`, Node.js 24.12 or newer, build `npm run build`, output `dist`. Set the production `VITE_*` variables. |
+| Backend | **Render** | Root directory `backend`, Node.js 22.12 or newer, start `npm start`. Set `NODE_ENV=production` and the production variables above. Leave `FIREBASE_AUTH_EMULATOR_HOST` unset. |
+| Database | **MongoDB Atlas** | Allow the backend host to connect in Atlas Network Access. |
 | Auth | **Firebase** | Add the Vercel domain under Authentication → Settings → Authorized domains. |
-| Images | **Cloudinary** | Required in production, because Render's disk is wiped on every deploy. |
+| Images | **Cloudinary or Firebase Storage** | Configure cloud storage to retain uploads across deploys. |
 
 After changing variables on Render, redeploy so the server picks them up.
 
@@ -278,10 +280,11 @@ Trends & Tips uses authenticated `/api/trends` endpoints for attention, news, im
 | Database connection refused | MongoDB isn't running. Run `npm run db:start` in `backend/`. |
 | Sign-in fails with a network error | The Auth Emulator isn't running. Run `npm run auth:start` in `backend/`. |
 | Pages don't load data | The API isn't running. Run `npm run dev` in `backend/`. |
-| AI features say they aren't available | `GROQ_API_KEY` is missing or invalid. Fix it in `backend/.env` and restart the API. `/api/health` shows the active provider. |
-| AI says "busy, try again in a minute" | Groq's free tier allows about 30 requests a minute per model. Wait a moment and try again. |
-| Try-On or Makeover says image generation isn't available | Every image provider is out of quota. The API log says which. Add credit on OpenRouter, add an `HF_TOKEN` (or wait for the daily Hugging Face reset), or enable billing on your Gemini key. |
+| AI features say they aren't available | Check the key for the selected `AI_PROVIDER` in `backend/.env`, restart the API and check `/api/health`. |
+| AI says "busy, try again in a minute" | The provider may be rate-limited or temporarily overloaded. Wait a moment and retry. |
+| Try-On or Makeover says image generation isn't available | Check the API log for provider, quota or configuration errors. Review `IMAGE_GENERATION_PROVIDERS` and the keys for the providers you use. |
 | Clothes Finder shows only store links | Live products need `PRODUCT_SEARCH_API_KEY` (a SerpApi key). |
+| Trend charts show that data is loading | Historical pageviews are fetched in the background on a fresh database. Give the API time to populate the cache. |
 | Phone sign-in code doesn't arrive locally | No real SMS is sent locally. The code is shown on the sign-in screen and in the emulator terminal. |
 
 ---
