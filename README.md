@@ -13,7 +13,7 @@
 
 **Live demo:** [digi-closet-iota.vercel.app](https://digi-closet-iota.vercel.app) · **API:** [digi-closet-1.onrender.com](https://digi-closet-1.onrender.com/api/health)
 
-DigiCloset turns your wardrobe into a digital closet. Add photos of your clothes once, and it plans outfits, reviews your looks, shows you wearing new pieces and helps you shop only for what you're actually missing.
+DigiCloset turns your wardrobe into a digital closet. Add photos of your clothes to plan outfits, get feedback on your looks, try on new pieces virtually and shop for gaps in your wardrobe. Explore fashion trends by language edition, compare style across places and browse tips for your local weather.
 
 ---
 
@@ -57,7 +57,7 @@ Most fashion apps don't help: they ignore what you already own and push new purc
 - **Virtual Try-On**: see yourself in clothes from your wardrobe, or upload up to 5 photos of new clothes. Each look gets a rating for look, colour and matching, with a tip.
 - **Style Makeover**: get a new style suggestion and see it on you, with matching products to buy.
 - **Fashion Critic**: upload an outfit photo for a score, markers on the photo showing what works and what to fix, a head-to-toe check (skin tone, colour, fit, footwear, accessories, grooming, pose, setting) and "try instead" alternatives.
-- **Colour Palette**: from a face photo (and optionally a wrist photo) it finds your skin tone, undertone, best colours, colours to use less, best metals and colour combinations. Saved to your profile.
+- **Colour Palette** — Analyse a face photo and an optional wrist photo for skin tone, undertone, colour recommendations, metals and colour combinations. If the AI response is incomplete, the app retries once and explains when it still cannot generate a complete palette. Edit the results or create a palette manually, then save it to your profile.
 - **AI Stylist chat**: ask anything about fashion. It knows your wardrobe, profile, saved outfits and the weather.
 
 ### Discover and plan
@@ -66,9 +66,15 @@ Most fashion apps don't help: they ignore what you already own and push new purc
 - **Outfit Calendar**: plan outfits by date and track what you've worn.
 
 ### Finds
-- **Location Finds**: physical clothing stores, boutiques and ethnic-wear shops within 5 km, sorted by speciality (ethnic, bridal, formal, streetwear…), on a map with directions.
+- **Location Finds** — Find clothing stores and boutiques within 5 km, filter by speciality, shortlist shops and get walking or driving directions. With Google Places configured, listings can include ratings, photos and open-now status. OpenStreetMap provides fallback listings.
 - **Clothes Finder**: describe what you want in plain words and get real products from **Myntra, AJIO, Amazon, Flipkart and Nykaa Fashion**.
 - **Reverse Fashion Search**: upload a photo or paste an image link. Each clothing piece and accessory in it is detected, and similar products are found in shops across the web (Google Shopping through SerpApi, so it needs `PRODUCT_SEARCH_API_KEY`). Every find shows a match score, its price and a link to the shop's own product page, and **Build Your Look** puts the outfit together within a budget.
+
+### Trends & Tips
+
+- **Fashion Trends** — Explore monthly Wikipedia pageviews for tracked fashion trends from 2016 onward. Compare years and language editions, see which trends are rising or cooling, and read related coverage from publisher feeds. Pageviews measure reader attention by Wikipedia language edition.
+- **Fashion Standards** — Explore city and country style profiles on an interactive 3D globe. Compare two to four places side by side using fashion profiles and monthly temperature and rainfall charts.
+- **Tips** — Browse skincare, grooming, fitness and other care guides, with weather-aware suggestions and local meal ideas for the selected location.
 
 ### Account
 - Sign in with **email and password**, **Google** or **phone number (OTP)**.
