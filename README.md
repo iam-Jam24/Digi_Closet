@@ -4,7 +4,7 @@
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-24.12%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5-black?logo=express)](https://expressjs.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
 [![Firebase Auth](https://img.shields.io/badge/Auth-Firebase-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
@@ -90,21 +90,23 @@ flowchart LR
   U[Browser<br/>React + Vite] -->|Firebase ID token| A[Express API]
   U -->|sign in| F[Firebase Auth]
   A --> DB[(MongoDB Atlas)]
-  A --> C[Cloudinary<br/>image storage]
-  A --> G[Groq<br/>text + photo reading]
+  A --> C[Cloudinary or Firebase Storage<br/>image storage]
+  A --> G[Groq or Gemini<br/>text and vision]
   A --> I[Image generation<br/>Gemini → Hugging Face → OpenRouter]
   A --> S[SerpApi<br/>product search]
-  A --> W[Open-Meteo<br/>weather]
-  A --> O[OpenStreetMap<br/>nearby stores]
+  U --> W[Open-Meteo<br/>forecasts and historical weather]
+  A --> W2[Open-Meteo<br/>forecasts]
+  A --> O[Google Places or OpenStreetMap<br/>nearby stores]
+  A --> T[Publisher feeds and Wikimedia<br/>trend data and images]
 ```
 
 - **Text and photo reading** (chat, wardrobe tagging, Fashion Critic, Colour Palette, outfits, budget plans) runs on **Groq**. Text uses `openai/gpt-oss-120b` with `openai/gpt-oss-20b` as backup; anything with a photo uses the vision model `qwen/qwen3.8-27b`. Set `AI_PROVIDER=gemini` to use Google Gemini instead.
-- **Image generation** (Virtual Try-On and Style Makeover) tries each provider in `IMAGE_GENERATION_PROVIDERS` in order and moves to the next only when one has no quota or is down:
+- **Image generation** for Virtual Try-On and Style Makeover follows the order in `IMAGE_GENERATION_PROVIDERS`. It skips unconfigured providers and falls back when a provider is unavailable, times out or runs out of quota. The default order is:
   1. **Gemini** image models (needs billing on the Google Cloud project)
   2. **Hugging Face Spaces** (free, daily GPU limit): IDM-VTON for single-garment try-on, FLUX.1 Kontext for everything else
   3. **OpenRouter** (paid credits) as the last fallback
-- A provider that reports no quota is skipped for an hour so users aren't kept waiting.
-- The app never shows fake or placeholder results: if no provider can serve a request, it says so.
+- Models and Spaces that report zero quota are skipped for one hour by default. Set `AI_QUOTA_COOLDOWN_MS` to change the interval.
+- **Trends & Tips** stores publisher articles, image cache entries and monthly Wikipedia pageview series in MongoDB. The API refreshes publisher feeds every six hours and checks fallback Wikimedia Commons photos and pageview series daily. A fresh database may show trend charts as loading while historical series are fetched.
 
 ---
 
@@ -112,14 +114,16 @@ flowchart LR
 
 | Layer | Technologies |
 |-------|--------------|
-| **Frontend** | React 19, Vite 8, React Router 7, Axios, Lucide icons, custom CSS |
-| **Backend** | Node.js, Express 5, Mongoose |
+| **Frontend** | React 19, Vite 8, React Router 7, Axios, Lucide React, custom CSS |
+| **Maps and 3D** | Leaflet, React Leaflet, MapLibre GL JS, Three.js |
+| **Backend** | Node.js, Express 5, Mongoose 9, Multer, fast-xml-parser |
 | **Database** | MongoDB (Atlas in production) |
-| **Authentication** | Firebase Authentication (Auth Emulator for local development) |
+| **Authentication** | Firebase Web SDK 13, Firebase Admin SDK 14, Firebase Auth Emulator for local development |
 | **AI (text and vision)** | Groq (default) or Google Gemini |
 | **AI (images)** | Gemini, Hugging Face Spaces, OpenRouter |
-| **Storage** | Cloudinary (local `uploads/` folder in development) |
-| **Integrations** | SerpApi Google Shopping, Open-Meteo weather, OpenStreetMap (Overpass, Nominatim, Leaflet map) |
+| **Storage** | Cloudinary or Firebase Storage, with a local `backend/uploads/` fallback |
+| **Shopping and location** | SerpApi Google Shopping, Open-Meteo, Google Places, OpenStreetMap (Overpass and Nominatim), Photon, OSRM |
+| **Trends data** | Wikimedia Pageviews, Wikimedia Commons, publisher RSS and Atom feeds |
 | **Hosting** | Vercel (frontend), Render (backend) |
 | **Tooling** | Nodemon, Oxlint, Node test runner |
 
@@ -251,15 +255,19 @@ Digi_Closet/
 │   │   ├── middleware/    # auth, uploads, validation, rate limits, errors
 │   │   ├── models/        # Mongoose models (User, ClothingItem, Look, ...)
 │   │   ├── routes/        # API routes, mounted under /api
-│   │   └── services/      # AI (Groq, Gemini), image providers, prompts, search, weather
+│   │   └── services/      # AI, image providers, shopping, location, weather and trends
 │   └── test/              # Node test runner tests
 ├── frontend/
-│   └── src/               # pages, components, hooks, layout, styles, utils
+│   └── src/
+│       ├── features/trends/ # Trends & Tips pages, charts, data and 3D globe
+│       └── pages/          # Wardrobe, AI Studio, Finds, planning and account
 ├── docs/                  # setup guide, API reference, project structure
 └── firebase.json          # local emulator config
 ```
 
 More detail: [`docs/api-reference.md`](docs/api-reference.md), [`docs/project-structure.md`](docs/project-structure.md), [`backend/README.md`](backend/README.md), [`frontend/README.md`](frontend/README.md).
+
+Trends & Tips uses authenticated `/api/trends` endpoints for attention, news, images and refresh status. Photo attributions are in [`frontend/public/images/trends/CREDITS.md`](frontend/public/images/trends/CREDITS.md).
 
 ---
 
