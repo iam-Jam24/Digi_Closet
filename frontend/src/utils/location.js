@@ -9,13 +9,6 @@ export function walkMinutes(km, kmh = 4.8) {
   return Math.max(1, Math.round((km / kmh) * 60));
 }
 
-// Opens turn-by-turn navigation from wherever the user is (Google Maps picks
-// up the device's location itself, so ours isn't put in the URL).
-export function directionsUrl(store) {
-  const { lat, lng } = store.location;
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-}
-
 // "Open in Google Maps" from the in-app directions: the route from the search
 // point to the store is already loaded, in the chosen travel mode.
 export function googleMapsDirectionsUrl({ origin, target, mode = 'walk' }) {

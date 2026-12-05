@@ -63,7 +63,7 @@ function smartScore(products) {
 }
 
 /** "Best Match" order for the chosen match type. */
-export function rankProducts(products, matchType) {
+function rankProducts(products, matchType) {
   const list = [...products];
   if (matchType === 'budget') {
     return [...list.filter(isGood).sort(byPrice), ...list.filter((p) => !isGood(p)).sort(byPrice)];
@@ -122,8 +122,6 @@ export function applyFilters(products, filters) {
     return chosen.some((v) => values.includes(v));
   }));
 }
-
-export const countActiveFilters = (filters) => Object.values(filters).reduce((n, list) => n + list.length, 0);
 
 // ---------------------------------------------------------------- look
 

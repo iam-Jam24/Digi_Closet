@@ -7,12 +7,11 @@ import api, { getErrorMessage } from '../../../services/api';
  * and topics (publisher photos first, licensed Commons photos as fallback).
  */
 
-export const fetchImages = (kind, slug, limit = 6) => api.get('/trends/images', { params: { kind, slug, limit } }).then((r) => r.data);
-export const fetchImagesBatch = (kind, slugs, limit = 1) => (slugs.length
+const fetchImages = (kind, slug, limit = 6) => api.get('/trends/images', { params: { kind, slug, limit } }).then((r) => r.data);
+const fetchImagesBatch = (kind, slugs, limit = 1) => (slugs.length
   ? api.get('/trends/images/batch', { params: { kind, slugs: slugs.join(','), limit } }).then((r) => r.data.images)
   : Promise.resolve({}));
-export const fetchNews = (params) => api.get('/trends/news', { params }).then((r) => r.data);
-export const fetchStatus = () => api.get('/trends/status').then((r) => r.data);
+const fetchNews = (params) => api.get('/trends/news', { params }).then((r) => r.data);
 
 function useRemote(fn, key) {
   const [state, setState] = useState({ data: null, loading: true, error: null });

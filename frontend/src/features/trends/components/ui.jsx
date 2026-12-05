@@ -110,8 +110,3 @@ export function Chips({ options, value, onChange, multi = false, label }) {
 export function Skeleton({ height = 200, className = '' }) {
   return <div className={`tt-skeleton ${className}`} style={{ height }} aria-hidden="true" />;
 }
-
-export function ImageCredit({ credit }) {
-  if (!credit) return null;
-  return <span className="tt-credit">Photo: {credit}</span>;
-}

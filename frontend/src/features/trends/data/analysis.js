@@ -34,7 +34,7 @@ export const STATUS_HELP = {
 };
 
 /** Rolling mean over `window` points (centred on the end of the window). */
-export function rolling(points, window = 12) {
+function rolling(points, window = 12) {
   return points.map((p, i) => {
     const slice = points.slice(Math.max(0, i - window + 1), i + 1).map((x) => x.views);
     return { month: p.month, views: mean(slice) };
@@ -95,12 +95,6 @@ export function durabilityNote(a) {
   if (a.status === 'cooling') return `${yoy}Interest is fading compared with last year.`;
   if (a.status === 'established') return `${yoy}Interest is stable over a long period: this behaves like a staple, not a fad.`;
   return `${yoy}Interest is broadly flat compared with last year.`;
-}
-
-/** Scale a series so its own peak is 100. */
-export function indexed(points) {
-  const max = Math.max(...points.map((p) => p.views), 0);
-  return points.map((p) => ({ ...p, index: max ? (p.views / max) * 100 : 0 }));
 }
 
 /** Average monthly views per calendar year: [{ year, views, months }]. */

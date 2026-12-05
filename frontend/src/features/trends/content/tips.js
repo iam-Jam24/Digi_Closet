@@ -459,5 +459,3 @@ export const MEAL_FILTERS = [
   { value: 'protein', label: 'High-protein' }, { value: 'budget', label: 'Budget-friendly' }, { value: 'everyday', label: 'Everyday' },
   { value: 'restaurant', label: 'Restaurant' }, { value: 'regional', label: 'Regional' },
 ];
-
-export const TIP_SOURCES = S;
