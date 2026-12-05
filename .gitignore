@@ -24,7 +24,8 @@ build/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
-emulator-data/
+/emulator-data/
+/emulator-data [0-9]*/
 
 # Uploaded user images (dev local storage fallback)
 backend/uploads/
