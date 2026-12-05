@@ -5,7 +5,6 @@ Photos from [Unsplash](https://unsplash.com), used under the Unsplash License
 
 | File | Unsplash photo |
 |---|---|
-| hero-studio-shirt.jpg | photo-1581338834647-b0fb40704e21 |
 | neutral-rail.jpg | photo-1512436991641-6745cdb1723f |
 | knit-rail.jpg | photo-1558769132-cb1aea458c5e |
 | flatlay-blazer.jpg | photo-1593030761757-71fae45fa0e7 |
@@ -20,7 +19,6 @@ Photos from [Unsplash](https://unsplash.com), used under the Unsplash License
 | monk-shoes.jpg | photo-1533867617858-e7b97e060509 |
 | watch-hand.jpg | photo-1524592094714-0f0654e20314 |
 | sunglasses.jpg | photo-1511499767150-a48a237f0083 |
-| white-shirt-man.jpg | photo-1621072156002-e2fccdc0b176 |
 | shirt-and-tie.jpg | photo-1598033129183-c4f50c736f10 |
 | dark-jacket-watch.jpg | photo-1507680434567-5739c80be1ac |
 | flatlay-denim-knit.jpg | photo-1516762689617-e1cffcef479d |
@@ -65,35 +63,3 @@ Photos from [Unsplash](https://unsplash.com), used under the Unsplash License
 | studio-cream-set-coral.jpg | oAIehmGu-r0 (unsplash.com/photos/oAIehmGu-r0) |
 | knits-on-divider.jpg | c1PUO_v5vyU (unsplash.com/photos/c1PUO_v5vyU, cropped) |
 | studio-grey-blazer-woman.jpg | fxtPxP1dEGo (unsplash.com/photos/fxtPxP1dEGo) |
-| item-watch-black.jpg | M85fe7-_nnA (unsplash.com/photos/M85fe7-_nnA) |
-| item-watch-gold.jpg | fjggW87EzYU (unsplash.com/photos/fjggW87EzYU) |
-| item-watch-silver.jpg | GJZkkkKpXoE (unsplash.com/photos/GJZkkkKpXoE) |
-| item-watch-brown.jpg | g-dHEm7h_Xk (unsplash.com/photos/g-dHEm7h_Xk) |
-| item-sunglasses-black.jpg | lSl94SZHRgA (unsplash.com/photos/lSl94SZHRgA) |
-| item-sunglasses-tortoise.jpg | r8iAGCp9u4o (unsplash.com/photos/r8iAGCp9u4o) |
-| item-belt-black.jpg | qTv4ePux4ck (unsplash.com/photos/qTv4ePux4ck) |
-| item-belt-brown.jpg | KAx7H0jxo28 (unsplash.com/photos/KAx7H0jxo28) |
-| item-bag-black.jpg | CtOA9wbFAdQ (unsplash.com/photos/CtOA9wbFAdQ) |
-| item-bag-brown.jpg | IFlg3kFbR0E (unsplash.com/photos/IFlg3kFbR0E) |
-| item-bag-white.jpg | Zha2jqwxzMY (unsplash.com/photos/Zha2jqwxzMY) |
-| item-necklace-gold.jpg | L-rNkUK2SZU (unsplash.com/photos/L-rNkUK2SZU) |
-| item-necklace-silver.jpg | U5_VQMy4Z8I (unsplash.com/photos/U5_VQMy4Z8I) |
-| item-bracelet-gold.jpg | y7xmVsIXNUI (unsplash.com/photos/y7xmVsIXNUI) |
-| item-bracelet-silver.jpg | -qmsoFRCnkA (unsplash.com/photos/-qmsoFRCnkA) |
-| item-ring-gold.jpg | NhrcL_C0sFA (unsplash.com/photos/NhrcL_C0sFA) |
-| item-earrings-gold.jpg | OExX5suedaA (unsplash.com/photos/OExX5suedaA) |
-| item-earrings-silver.jpg | 9cTkSLOMQjE (unsplash.com/photos/9cTkSLOMQjE) |
-| item-hat-black.jpg | jEh7iEnOliA (unsplash.com/photos/jEh7iEnOliA) |
-| item-hat-cream.jpg | 3q3HlDjKRp8 (unsplash.com/photos/3q3HlDjKRp8) |
-| item-hat-straw.jpg | OmhvaDXLEik (unsplash.com/photos/OmhvaDXLEik) |
-| item-cap-black.jpg | BIr8rxlnD1s (unsplash.com/photos/BIr8rxlnD1s) |
-| item-scarf-grey.jpg | MIK0uM_dy2c (unsplash.com/photos/MIK0uM_dy2c) |
-| item-sneakers-black.jpg | XdbTBJjnn64 (unsplash.com/photos/XdbTBJjnn64) |
-| item-boots-black.jpg | KKsB-eOAjVo (unsplash.com/photos/KKsB-eOAjVo) |
-| item-loafers-black.jpg | NySU2CFS9Eo (unsplash.com/photos/NySU2CFS9Eo) |
-| item-formal-black.jpg | SLIorbhV9iE (unsplash.com/photos/SLIorbhV9iE) |
-| item-sandals-tan.jpg | 28d3E6aUE4Y (unsplash.com/photos/28d3E6aUE4Y) |
-| item-sandals-black.jpg | LnR6-7P2YNk (unsplash.com/photos/LnR6-7P2YNk) |
-| item-heels-black.jpg | sl963NLr3bI (unsplash.com/photos/sl963NLr3bI) |
-| item-heels-nude.jpg | b4Xk6bzgQWU (unsplash.com/photos/b4Xk6bzgQWU) |
-| item-heels-white.jpg | 9ttgG-BqpzQ (unsplash.com/photos/9ttgG-BqpzQ) |
